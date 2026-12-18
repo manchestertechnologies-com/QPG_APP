@@ -6,6 +6,7 @@ import { errorText } from '../auth/authFields';
 const SUBJECTS = ['Physics', 'Chemistry', 'Mathematics', 'Biology'];
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const activeSubs = (a) => (a.subscriptions || []).filter(s => new Date(s.endsAt) > new Date());
+const defaultChoice = (a) => ({ subject: SUBJECTS.find(s => a.accountSubject && s.toLowerCase().startsWith(String(a.accountSubject).toLowerCase().slice(0, 4))) || 'Physics', months: 1 });
 const allOn = (a) => a.allAccess && (!a.allAccessUntil || new Date(a.allAccessUntil) > new Date());
 
 /** Administrator: teachers' subjects, giving or ending a subject or all-subject access, and payments received. */
@@ -23,9 +24,10 @@ export default function AdminPlans() {
     useEffect(() => { load(); }, [load]);
 
     const act = async (kind, account) => {
-        const c = choice[account.id] || { subject: 'Physics', months: 1 };
+        const c = choice[account.id] || defaultChoice(account);
         setError(''); setNotice(''); setBusy(account.id);
         try {
+            if (kind === 'subject' && !window.confirm(`Change ${account.name}'s subject to ${c.subject}? Time already paid for moves to it.`)) return;
             const res = await api.post(`/api/admin/plans/${kind}`, { userId: account.id, subject: c.subject, months: Number(c.months) });
             setNotice(`${account.name}: ${res.data.msg}`);
             await load();
@@ -67,11 +69,11 @@ export default function AdminPlans() {
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">
                     <thead className="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-slate-500">
-                        <tr><th className="p-3">Teacher</th><th className="p-3">Access now</th><th className="p-3">Free paper</th><th className="p-3">Give or end</th></tr>
+                        <tr><th className="p-3">Teacher</th><th className="p-3">Subject</th><th className="p-3">Access now</th><th className="p-3">Free paper</th><th className="p-3">Give or end</th></tr>
                     </thead>
                     <tbody>
                         {list.map(a => {
-                            const c = choice[a.id] || { subject: 'Physics', months: 1 };
+                            const c = choice[a.id] || defaultChoice(a);
                             const set = (k, v) => setChoice(m => ({ ...m, [a.id]: { ...c, [k]: v } }));
                             return (
                                 <tr key={a.id} className="border-t border-slate-100 align-top">
@@ -80,6 +82,7 @@ export default function AdminPlans() {
                                         <p className="text-xs text-slate-500">{a.email}{a.phone ? ` · ${a.phone}` : ''}</p>
                                         <p className="text-[11px] text-slate-400">{a.signedUp ? 'Signed up' : 'Created by admin'} {fmtDate(a.createdAt)}</p>
                                     </td>
+                                    <td className="p-3 font-bold text-slate-700">{a.accountSubject || <span className="font-normal text-slate-400">Not chosen</span>}</td>
                                     <td className="p-3 space-y-1">
                                         {allOn(a) && <p className="font-bold text-amber-700">All subjects{a.allAccessUntil ? ` until ${fmtDate(a.allAccessUntil)}` : ' (no end date)'}</p>}
                                         {a.assignedSubject && <p className="text-slate-700">{a.assignedSubject} <span className="text-xs text-slate-400">(assigned)</span></p>}
@@ -98,13 +101,14 @@ export default function AdminPlans() {
                                                 {c.subject === 'ALL' && <option value={0}>No end date</option>}
                                             </select>
                                             <button type="button" disabled={busy === a.id} onClick={() => act('grant', a)} className="rounded-lg bg-[#5f1c19] px-3 py-1.5 text-xs font-extrabold text-amber-300 disabled:opacity-60">Give</button>
+                                            <button type="button" disabled={busy === a.id || c.subject === 'ALL' || c.subject === defaultChoice(a).subject && !!a.accountSubject} onClick={() => act('subject', a)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40">Change subject</button>
                                             <button type="button" disabled={busy === a.id} onClick={() => act('revoke', a)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-60">End now</button>
                                         </div>
                                     </td>
                                 </tr>
                             );
                         })}
-                        {!list.length && <tr><td colSpan={4} className="p-6 text-center text-slate-400">No teachers yet.</td></tr>}
+                        {!list.length && <tr><td colSpan={5} className="p-6 text-center text-slate-400">No teachers yet.</td></tr>}
                     </tbody>
                 </table>
             </div>

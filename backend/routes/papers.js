@@ -13,10 +13,16 @@ const plans = require('../services/plans');
 const { paperSubjects, decideNewPaper, decideEdit, changedSubjects } = require('../services/planRules');
 
 /** The answer when a teacher's plan does not cover a subject (the site shows "Buy" for these subjects). */
+/** The answer when a paper breaks the plan: one subject per account (403/409), or a subject not bought (402). */
+const refuse = (res, d) => {
+    if (d.reason === 'NO_SUBJECT') return res.status(409).json({ code: 'SUBJECT_REQUIRED', msg: 'Choose your subject on the "My plan" page first.' });
+    if (d.reason === 'OTHER_SUBJECT') return res.status(403).json({ code: 'OTHER_SUBJECT', own: d.own, outside: d.outside, msg: `Your account is for ${d.own}. Papers can only have ${d.own} questions.` });
+    return planNeeded(res, d.missing);
+};
 const planNeeded = (res, missing) => res.status(402).json({
     code: 'PLAN_REQUIRED',
     missing,
-    msg: `Your plan does not include ${missing.join(', ')}. Buy ${missing.length > 1 ? 'these subjects' : 'it'} on the "My plan" page (₹${plans.settings().priceInr} a month ${missing.length > 1 ? 'each' : ''}) to make this paper.`.replace(' )', ')')
+    msg: `Your free paper is used. Buy ${missing.join(', ')} on the "My plan" page (₹${plans.settings().priceInr} a month) to make more papers.`
 });
 
 // Helper to record question usage and notify admin
@@ -229,7 +235,7 @@ router.post('/', [auth, checkRole(['admin', 'teacher'])], async (req, res) => {
         if (req.user.role === 'teacher' && !examId) {
             const access = await plans.getAccess(req.user.id);
             const decision = decideNewPaper({ role: req.user.role, access, subjects: paperSubjects(req.body), freePapers: plans.settings().freePapers });
-            if (!decision.ok) return planNeeded(res, decision.missing);
+            if (!decision.ok) return refuse(res, decision);
             if (decision.free) {
                 if (!await plans.useFreePaper(req.user.id)) return planNeeded(res, paperSubjects(req.body));
                 usedFree = true;
@@ -383,7 +389,7 @@ router.put('/:id', [auth, checkRole(['teacher', 'admin'])], async (req, res) => 
             const changed = changedSubjects(paper, updateData);
             if (changed.length) {
                 const decision = decideEdit({ role: req.user.role, access: await plans.getAccess(req.user.id), paper, changed });
-                if (!decision.ok) return planNeeded(res, decision.missing);
+                if (!decision.ok) return refuse(res, decision);
             }
         }
         // planFree is set by the server only

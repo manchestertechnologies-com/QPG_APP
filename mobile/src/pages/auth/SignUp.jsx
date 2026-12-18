@@ -1,4 +1,5 @@
 import { useState, useContext } from 'react';
+import { Check } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
 import { User, Mail, Phone, KeyRound, Lock, ArrowRight } from 'lucide-react';
 import api from '../../api';
@@ -6,11 +7,13 @@ import { AuthContext } from '../../context/AuthContext';
 import AuthShell from './AuthShell';
 import { Field, Notice, SubmitButton, fieldClass, errorText } from './authFields';
 
+const SUBJECTS = ['Physics', 'Chemistry', 'Mathematics', 'Biology'];
+
 /** A teacher creates an account: name, email and mobile -> a 6-digit code by email -> a password. */
 export default function SignUp() {
     const { user, signInWith } = useContext(AuthContext);
     const [step, setStep] = useState('details');
-    const [form, setForm] = useState({ name: '', email: '', phone: '', code: '', password: '', confirm: '' });
+    const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', code: '', password: '', confirm: '' });
     const [error, setError] = useState('');
     const [info, setInfo] = useState('');
     const [busy, setBusy] = useState(false);
@@ -22,9 +25,11 @@ export default function SignUp() {
 
     const sendCode = async (e) => {
         if (e) e.preventDefault();
-        setError(''); setInfo(''); setBusy(true);
+        setError(''); setInfo('');
+        if (!form.subject) { setError('Choose the subject you teach.'); return; }
+        setBusy(true);
         try {
-            const res = await api.post('/api/account/signup/start', { name: form.name, email: form.email, phone: form.phone });
+            const res = await api.post('/api/account/signup/start', { name: form.name, email: form.email, phone: form.phone, subject: form.subject });
             setInfo(res.data.devCode ? `${res.data.msg} (sandbox code: ${res.data.devCode})` : res.data.msg);
             setStep('code');
         } catch (err) {
@@ -70,6 +75,18 @@ export default function SignUp() {
                     <Field label="Mobile number" Icon={Phone}>
                         <input type="tel" required inputMode="tel" autoComplete="tel" placeholder="10-digit mobile" pattern="[+0-9 ]{10,15}" value={form.phone} onChange={set('phone')} className={fieldClass} />
                     </Field>
+                    <div>
+                        <span className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-[#1a0605]">Your subject</span>
+                        <div className="grid grid-cols-2 gap-2">
+                            {SUBJECTS.map(s => (
+                                <button type="button" key={s} onClick={() => setForm(f => ({ ...f, subject: s }))} aria-pressed={form.subject === s}
+                                    className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold transition ${form.subject === s ? 'border-[#5f1c19] bg-[#5f1c19] text-amber-300' : 'border-slate-200 bg-white text-slate-700 hover:border-[#5f1c19]/50'}`}>
+                                    {form.subject === s && <Check size={15} />}{s}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="mt-1.5 text-xs text-slate-500">One account is for one subject. ₹199 a month after your free paper.</p>
+                    </div>
                     <SubmitButton busy={busy} busyText="Sending code…"><span>Email me a code</span><ArrowRight size={17} /></SubmitButton>
                 </form>
             ) : (

@@ -7,6 +7,9 @@
  *  - "all subjects" access, given by an administrator (all-subject plans and the trial account).
  * A teacher who is not covered may make FREE_PAPERS free papers (1 by default) before buying.
  * Administrators are never limited.
+ *
+ * One account, one subject: a teacher works in the subject chosen at sign-up (or set by the administrator) and only
+ * that subject can be in their papers or bought. All-subject access (trial account, institution plans) lifts this.
  */
 
 const SUBJECTS = ['Physics', 'Chemistry', 'Mathematics', 'Biology'];
@@ -53,11 +56,26 @@ function coveredSubjects(access, now = Date.now()) {
 }
 
 /**
+ * The one-subject rule. Null when the subjects are allowed, otherwise
+ * { ok: false, reason: 'NO_SUBJECT' } (no subject chosen yet) or { ok: false, reason: 'OTHER_SUBJECT', own, outside }.
+ * access.accountSubject is the account's subject (null when not chosen yet).
+ */
+function subjectLock(access, subjects, now = Date.now()) {
+    if (!access || (access.allAccess && isActive(access.allAccessUntil, now))) return null;
+    const own = planSubject(access.accountSubject);
+    if (!own) return { ok: false, reason: 'NO_SUBJECT', missing: [] };
+    const outside = [...new Set((subjects || []).map(planSubject).filter(s => s && s !== own))];
+    return outside.length ? { ok: false, reason: 'OTHER_SUBJECT', own, outside, missing: [] } : null;
+}
+
+/**
  * May this user make a new paper with these subjects?
  * Returns { ok: true, free: false }, { ok: true, free: true } (uses a free paper) or { ok: false, missing: [...] }.
  */
 function decideNewPaper({ role, access, subjects, freePapers = 1, now = Date.now() }) {
     if (role === 'admin') return { ok: true, free: false };
+    const lock = subjectLock(access, subjects, now);
+    if (lock) return lock;
     const covered = coveredSubjects(access, now);
     const missing = (subjects || []).map(planSubject).filter(Boolean).filter(s => !covered.includes(s));
     if (!missing.length) return { ok: true, free: false };
@@ -105,6 +123,8 @@ const FREE_EDIT_DAYS = 7;
 function decideEdit({ role, access, paper, changed, now = Date.now() }) {
     if (role === 'admin' || !changed || !changed.length) return { ok: true };
     if (paper && (paper.examId || paper.exam_id)) return { ok: true }; // commissioned by an administrator
+    const lock = subjectLock(access, changed, now);
+    if (lock) return lock;
     const covered = coveredSubjects(access, now);
     const missing = changed.filter(s => !covered.includes(s));
     if (!missing.length) return { ok: true };
@@ -114,4 +134,4 @@ function decideEdit({ role, access, paper, changed, now = Date.now() }) {
     return { ok: false, missing };
 }
 
-module.exports = { SUBJECTS, FREE_EDIT_DAYS, subjectArea, planSubject, paperSubjects, coveredSubjects, decideNewPaper, decideEdit, changedSubjects, extendedEnd };
+module.exports = { SUBJECTS, FREE_EDIT_DAYS, subjectArea, planSubject, paperSubjects, coveredSubjects, subjectLock, decideNewPaper, decideEdit, changedSubjects, extendedEnd };

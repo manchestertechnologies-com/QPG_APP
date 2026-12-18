@@ -3,24 +3,42 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Atom, FlaskConical, Calculator, Leaf, NotebookPen, Check } from 'lucide-react';
-import { ALL_SUBJECTS, EXAM_TYPES, KIND_ORDER, KIND_STYLE, subjectRow } from './examTypes';
+import { ALL_SUBJECTS, EXAM_TYPES, KIND_ORDER, KIND_STYLE, subjectRow, singleSubjectPattern, subjectNamesFor } from './examTypes';
+import { useMySubject } from './useMySubject';
 import { createExam, loadExam, saveDetails, errorText } from './paperApi';
 import { TopBar, Btn, Loading, ErrorBox, useHomePath } from './ui';
 
 const KIND_ICON = { NEET: Leaf, JEE: Atom, CET: FlaskConical, ASSIGNMENT: NotebookPen };
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** A teacher who has not chosen a subject yet (accounts made before sign-up asked for it). */
+function NoSubject() {
+    return (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+            <p className="font-bold">Choose your subject first</p>
+            <p className="mt-1">Each account is for one subject. Choose yours on the My plan page.</p>
+            <Link to="/teacher/dashboard/plan" className="mt-3 inline-flex rounded-xl bg-[#5f1c19] px-4 py-2.5 text-sm font-extrabold text-amber-300">Open My plan</Link>
+        </div>
+    );
+}
+
 /** Step 1 - choose the kind of paper. */
 export function ChooseKind() {
     const navigate = useNavigate();
     const home = useHomePath();
+    const { ready, own } = useMySubject();
+    const kinds = KIND_ORDER.filter(k => !own || singleSubjectPattern(k, own));
     return (
         <div className="min-h-screen bg-slate-50">
             <TopBar back={home} title="Create paper" subtitle="Step 1 of 2 · Choose the kind of paper" />
             <main className="mx-auto max-w-4xl px-4 py-8">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {KIND_ORDER.map(k => {
+                {!ready && <Loading />}
+                {ready && own === '' && <NoSubject />}
+                {ready && own && <p className="mb-4 text-sm font-semibold text-slate-600">Your account is for <span className="text-slate-900">{own}</span>. Each paper follows the exam's pattern with {own} only.</p>}
+                {ready && own !== '' && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {kinds.map(k => {
                         const t = EXAM_TYPES[k];
+                        const single = own ? singleSubjectPattern(k, own) : null;
                         const Icon = KIND_ICON[k] || Calculator;
                         return (
                             <button
@@ -31,8 +49,13 @@ export function ChooseKind() {
                                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white ${KIND_STYLE[k].solid}`}><Icon className="h-6 w-6" /></span>
                                 <span>
                                     <span className="block text-xl font-bold text-slate-900">{t.label}</span>
-                                    <span className="mt-0.5 block text-sm text-slate-600">{t.blurb}</span>
-                                    {k !== 'ASSIGNMENT' && (
+                                    <span className="mt-0.5 block text-sm text-slate-600">{single ? (k === 'ASSIGNMENT' ? `${own}, any number of questions` : single.subjects.join(' + ')) : t.blurb}</span>
+                                    {single && k !== 'ASSIGNMENT' && (
+                                        <span className="mt-2 block text-xs text-slate-500">
+                                            {single.subjects.map(n => `${t.perSubject} ${n}`).join(' + ')} questions{t.numerical ? ` (last ${t.numerical} numerical)` : ''} · +{t.marks}{t.negative ? ` / −${t.negative}` : ''} · {single.duration} min
+                                        </span>
+                                    )}
+                                    {!single && k !== 'ASSIGNMENT' && (
                                         <span className="mt-2 block text-xs text-slate-500">
                                             {t.perSubject} questions per subject{t.numerical ? ` (last ${t.numerical} numerical)` : ''} · +{t.marks}{t.negative ? ` / −${t.negative}` : ''} · {t.duration} min
                                         </span>
@@ -41,7 +64,7 @@ export function ChooseKind() {
                             </button>
                         );
                     })}
-                </div>
+                </div>}
                 <p className="mt-6 text-center text-sm text-slate-500">You can change the number of questions, marks and time on the next screen.</p>
             </main>
         </div>
@@ -59,7 +82,7 @@ function NumberBox({ value, onChange, min = 0, max = 200, step = 1, className = 
 }
 
 /** The details form. `initial` is an exam (editing) or a blank one built from the kind (creating). */
-function DetailsForm({ initial, onSubmit, submitLabel, busy }) {
+function DetailsForm({ initial, onSubmit, submitLabel, busy, allowedSubjects = ALL_SUBJECTS }) {
     const [form, setForm] = useState(initial);
     const [err, setErr] = useState('');
     const isAssignment = form.kind === 'ASSIGNMENT';
@@ -134,9 +157,9 @@ function DetailsForm({ initial, onSubmit, submitLabel, busy }) {
             {isAssignment && (
                 <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <h2 className="mb-1 font-bold text-slate-900">Subjects</h2>
-                    <p className="mb-3 text-sm text-slate-500">Pick one subject or several. Biology mixes Botany and Zoology chapters.</p>
+                    <p className="mb-3 text-sm text-slate-500">{allowedSubjects.length > 1 ? 'Pick one subject or several. Biology mixes Botany and Zoology chapters.' : 'Your account is for this subject.'}</p>
                     <div className="flex flex-wrap gap-2">
-                        {ALL_SUBJECTS.map(name => {
+                        {allowedSubjects.map(name => {
                             const on = form.subjects.some(s => s.name === name);
                             return (
                                 <button type="button" key={name} onClick={() => toggleSubject(name)}
@@ -196,17 +219,22 @@ export function NewPaperDetails() {
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const [planNeeded, setPlanNeeded] = useState(false);
+    const { ready, own } = useMySubject();
     const t = EXAM_TYPES[kind];
     if (!t) return <ErrorBox text="Unknown kind of paper." />;
+    if (!ready) return <Loading />;
+    if (own === '') return <main className="mx-auto max-w-3xl px-4 py-6"><NoSubject /></main>;
+    const single = own ? singleSubjectPattern(kind, own) : null;
+    if (own && !single) return <main className="mx-auto max-w-3xl px-4 py-6"><ErrorBox text={`${t.label} has no ${own} section. Choose another kind of paper.`} /></main>;
 
     const initial = {
         kind,
         name: `${t.label} ${kind === 'ASSIGNMENT' ? '' : 'Test '}- ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`.replace(/\s+/g, ' '),
         examDate: today(),
-        duration: t.duration,
+        duration: single ? single.duration : t.duration,
         classLevel: 'Both',
         instructions: t.instructions,
-        subjects: t.subjects.map(name => ({ ...subjectRow(kind, name), ids: [] })),
+        subjects: (single ? single.subjects : t.subjects).map(name => ({ ...subjectRow(kind, name), ids: [] })),
     };
 
     const submit = async (form) => {
@@ -216,7 +244,7 @@ export function NewPaperDetails() {
             navigate(`/papers/${id}`, { replace: true });
         } catch (e) {
             setErr(errorText(e, 'Could not create the paper.'));
-            setPlanNeeded(e?.response?.status === 402);
+            setPlanNeeded([402, 409].includes(e?.response?.status));
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setBusy(false);
         }
@@ -228,7 +256,7 @@ export function NewPaperDetails() {
             <main className="mx-auto max-w-3xl px-4 py-6">
                 {err && <ErrorBox text={err} />}
                 {planNeeded && <Link to="/teacher/dashboard/plan" className="mt-3 inline-flex rounded-xl bg-[#5f1c19] px-4 py-2.5 text-sm font-extrabold text-amber-300">Open My plan</Link>}
-                <DetailsForm initial={initial} onSubmit={submit} submitLabel="Create paper" busy={busy} />
+                <DetailsForm initial={initial} onSubmit={submit} submitLabel="Create paper" busy={busy} allowedSubjects={own ? subjectNamesFor(own) : ALL_SUBJECTS} />
             </main>
         </div>
     );
@@ -241,6 +269,7 @@ export function EditPaperDetails() {
     const [exam, setExam] = useState(null);
     const [err, setErr] = useState('');
     const [busy, setBusy] = useState(false);
+    const { own } = useMySubject();
 
     useEffect(() => {
         loadExam(id).then(r => setExam(r.exam)).catch(e => setErr(errorText(e, 'Could not open the paper.')));
@@ -263,7 +292,7 @@ export function EditPaperDetails() {
             <main className="mx-auto max-w-3xl px-4 py-6">
                 {err && <ErrorBox text={err} />}
                 {!exam && !err && <Loading />}
-                {exam && <DetailsForm initial={exam} onSubmit={submit} submitLabel="Save details" busy={busy} />}
+                {exam && <DetailsForm initial={exam} onSubmit={submit} submitLabel="Save details" busy={busy} allowedSubjects={own ? subjectNamesFor(own) : ALL_SUBJECTS} />}
             </main>
         </div>
     );

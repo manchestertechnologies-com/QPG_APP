@@ -17,7 +17,7 @@ const auth = require('../middleware/auth');
 const { codeLimiter } = require('../middleware/rateLimiter');
 const plans = require('../services/plans');
 const mailer = require('../services/mailer');
-const { coveredSubjects } = require('../services/planRules');
+const { coveredSubjects, planSubject } = require('../services/planRules');
 
 const router = express.Router();
 const pool = () => require('../config/postgres');
@@ -63,14 +63,16 @@ router.post('/signup/start', codeLimiter, async (req, res) => {
         const email = cleanEmail(req.body && req.body.email);
         const name = String((req.body && req.body.name) || '').trim().slice(0, 120);
         const phone = String((req.body && req.body.phone) || '').replace(/[^\d+]/g, '').slice(0, 15);
+        const subject = planSubject(req.body && req.body.subject);
         if (!name) return res.status(400).json({ msg: 'Please enter your name.' });
         if (!emailOk(email)) return res.status(400).json({ msg: 'Please enter a valid email address.' });
         if (phone && phone.replace(/\D/g, '').length < 10) return res.status(400).json({ msg: 'Please enter a valid mobile number.' });
         if (email === ADMIN_EMAIL) return res.status(400).json({ msg: 'This email cannot be used for a teacher account.' });
+        if (!subject) return res.status(400).json({ msg: 'Choose your subject: Physics, Chemistry, Mathematics or Biology.' });
         await plans.ensureTables();
         const exists = (await pool().query('SELECT 1 FROM manchester_qpg.users WHERE LOWER(TRIM(email)) = $1', [email])).rowCount > 0;
         if (exists) return res.status(409).json({ msg: 'An account with this email already exists. Please sign in, or use "Forgot password".' });
-        return await sendCodeOrSay(res, email, 'signup', name, { name, phone });
+        return await sendCodeOrSay(res, email, 'signup', name, { name, phone, subject });
     } catch (err) {
         console.error('[ACCOUNT] signup/start:', err.message);
         return res.status(500).json({ msg: 'Something went wrong. Please try again.' });
@@ -92,9 +94,9 @@ router.post('/signup/verify', codeLimiter, async (req, res) => {
         let row;
         try {
             row = (await pool().query(
-                `INSERT INTO manchester_qpg.users (name, email, password, role, phone, email_verified, signed_up)
-                 VALUES ($1, $2, $3, 'teacher', $4, true, true) RETURNING id, name, email, role, subject`,
-                [name, email, hash, check.payload.phone || null])).rows[0];
+                `INSERT INTO manchester_qpg.users (name, email, password, role, phone, subject, email_verified, signed_up)
+                 VALUES ($1, $2, $3, 'teacher', $4, $5, true, true) RETURNING id, name, email, role, subject`,
+                [name, email, hash, check.payload.phone || null, planSubject(check.payload.subject)])).rows[0];
         } catch (e) {
             if (/duplicate|unique/i.test(e.message)) return res.status(409).json({ msg: 'An account with this email already exists. Please sign in.' });
             throw e;
@@ -156,6 +158,7 @@ router.get('/plan', auth, async (req, res) => {
             unlimited: access.allAccess && (!access.allAccessUntil || new Date(access.allAccessUntil) > new Date()),
             allAccessUntil: access.allAccessUntil,
             assignedSubject: access.assignedSubject,
+            accountSubject: planSubject(access.accountSubject),
             covered,
             subscriptions: access.subscriptions,
             freePapersUsed: access.freePapersUsed,
@@ -167,9 +170,31 @@ router.get('/plan', auth, async (req, res) => {
     }
 });
 
+/** A teacher who has no subject yet (accounts made before subjects were asked at sign-up) chooses it once. */
+router.post('/subject', auth, async (req, res) => {
+    try {
+        if (req.user.role !== 'teacher') return res.status(403).json({ msg: 'Only teacher accounts have a subject.' });
+        const subject = planSubject(req.body && req.body.subject);
+        if (!subject) return res.status(400).json({ msg: 'Choose Physics, Chemistry, Mathematics or Biology.' });
+        const r = await pool().query(
+            "UPDATE manchester_qpg.users SET subject = $2 WHERE id::text = $1 AND (subject IS NULL OR subject = '') RETURNING id, name, email, role, subject",
+            [String(req.user.id), subject]);
+        if (!r.rowCount) return res.status(409).json({ msg: 'Your account already has a subject. To change it, contact us.' });
+        return res.json(signIn(res, r.rows[0]));
+    } catch (err) {
+        console.error('[ACCOUNT] subject:', err.message);
+        return res.status(500).json({ msg: 'Something went wrong. Please try again.' });
+    }
+});
+
 router.post('/plan/order', auth, async (req, res) => {
     try {
         if (req.user.role !== 'teacher') return res.status(403).json({ msg: 'Only teacher accounts buy subjects.' });
+        const access = await plans.getAccess(req.user.id);
+        const own = planSubject(access && access.accountSubject);
+        if (!own) return res.status(409).json({ msg: 'Choose your subject first.' });
+        const want = planSubject(req.body && req.body.subject);
+        if (want && want !== own) return res.status(403).json({ msg: `Your account is for ${own}. One account has one subject.` });
         const order = await plans.createOrder(req.user.id, req.body && req.body.subject);
         const me = (await pool().query('SELECT name, email, phone FROM manchester_qpg.users WHERE id::text = $1', [String(req.user.id)])).rows[0] || {};
         return res.json({ ...order, prefill: { name: me.name || '', email: me.email || '', contact: me.phone || '' } });

@@ -78,14 +78,15 @@ async function ensureTables() {
 async function getAccess(userId) {
     await ensureTables();
     const u = (await pool().query(
-        'SELECT id, subject, all_access, all_access_until, free_papers_used FROM manchester_qpg.users WHERE id::text = $1', [String(userId)])).rows[0];
+        'SELECT id, subject, all_access, all_access_until, free_papers_used, signed_up FROM manchester_qpg.users WHERE id::text = $1', [String(userId)])).rows[0];
     if (!u) return null;
     const subs = (await pool().query(
         `SELECT subject, max(ends_at) AS ends_at FROM manchester_qpg.subscriptions WHERE user_id = $1 GROUP BY subject`, [u.id])).rows;
     return {
         allAccess: Boolean(u.all_access),
         allAccessUntil: u.all_access_until,
-        assignedSubject: u.subject || null,
+        accountSubject: u.subject || null, // the one subject this account works in
+        assignedSubject: u.signed_up ? null : (u.subject || null), // admin-created teachers use their subject without paying
         subscriptions: subs.map(s => ({ subject: s.subject, endsAt: s.ends_at })),
         freePapersUsed: Number(u.free_papers_used) || 0,
     };
@@ -138,7 +139,7 @@ async function listAccounts() {
         WHERE p.status = 'paid' ORDER BY p.paid_at DESC LIMIT 200`)).rows;
     return {
         accounts: users.map(u => ({
-            id: String(u.id), name: u.name, email: u.email, phone: u.phone, assignedSubject: u.subject,
+            id: String(u.id), name: u.name, email: u.email, phone: u.phone, accountSubject: u.subject || null, assignedSubject: u.signed_up ? null : (u.subject || null),
             allAccess: u.all_access, allAccessUntil: u.all_access_until, freePapersUsed: u.free_papers_used,
             signedUp: u.signed_up, createdAt: u.created_at,
             subscriptions: subs.filter(s => s.user_id === u.id).map(s => ({ subject: s.subject, endsAt: s.ends_at })),

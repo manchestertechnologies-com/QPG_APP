@@ -126,3 +126,37 @@ export function realTags(q) {
     const concept = clean(q && q.concept);
     return { chapter, concept: concept && concept !== chapter ? concept : '' };
 }
+
+// ── one account, one subject ────────────────────────────────────────────────
+// A teacher's account is for one subject (Physics, Chemistry, Mathematics or Biology). Their papers follow the same
+// NEET / JEE / CET patterns with that subject only: NEET 45 questions (Biology: Botany 45 + Zoology 45), JEE 25 (the
+// last 5 numerical), CET 60. NEET has no Mathematics and JEE has no Biology.
+
+export const PLAN_SUBJECTS = ['Physics', 'Chemistry', 'Mathematics', 'Biology'];
+
+/** The plan subject a subject name belongs to ("Botany" -> "Biology", "Maths" -> "Mathematics"), or null. */
+export function planSubjectOf(name) {
+    const t = String(name || '').toLowerCase();
+    if (t.includes('math')) return 'Mathematics';
+    if (t.includes('physic')) return 'Physics';
+    if (t.includes('chem')) return 'Chemistry';
+    if (t.includes('bio') || t.includes('botan') || t.includes('zoolog')) return 'Biology';
+    return null;
+}
+
+/** The subject names a one-subject teacher may put in an assignment. */
+export function subjectNamesFor(own) {
+    return own === 'Biology' ? ['Biology', 'Botany', 'Zoology'] : [own];
+}
+
+const SINGLE_MINUTES = { NEET: 45, JEE: 60, CET: 80, ASSIGNMENT: 60 }; // per subject section for NEET, per paper otherwise
+
+/** A one-subject paper of this kind: { subjects, duration, questions }, or null when the exam has no such subject. */
+export function singleSubjectPattern(kind, own) {
+    const t = EXAM_TYPES[kind];
+    if (!t || !own) return null;
+    const names = kind === 'ASSIGNMENT' ? [own] : t.subjects.filter(n => planSubjectOf(n) === own);
+    if (!names.length) return null;
+    const duration = kind === 'NEET' ? SINGLE_MINUTES.NEET * names.length : SINGLE_MINUTES[kind];
+    return { subjects: names, duration, questions: names.length * t.perSubject };
+}

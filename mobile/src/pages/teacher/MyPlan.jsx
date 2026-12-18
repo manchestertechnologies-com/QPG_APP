@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Gift, IndianRupee, Loader2, Mail, Phone, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '../../api';
 import { errorText } from '../auth/authFields';
+import { AuthContext } from '../../context/AuthContext';
+import { forgetMySubject } from '../../papers/useMySubject';
 
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
@@ -22,12 +24,13 @@ function loadCheckout() {
     return checkoutScript;
 }
 
-/** The teacher's plan: free paper, subjects with their end dates, and "Buy" for each subject (₹199 a month). */
+/** The teacher's plan: one subject per account, the free paper, the subject's end date and "Buy" (₹199 a month). */
 export default function MyPlan() {
     const [plan, setPlan] = useState(null);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
     const [buying, setBuying] = useState('');
+    const { signInWith } = useContext(AuthContext);
 
     const load = useCallback(async () => {
         try {
@@ -43,6 +46,22 @@ export default function MyPlan() {
         const res = await api.post('/api/account/plan/verify', body);
         setNotice(res.data.msg || 'Payment received.');
         await load();
+    };
+
+    const chooseSubject = async (subject) => {
+        if (!window.confirm(`Make this account a ${subject} account? One account has one subject, and only we can change it later.`)) return;
+        setError(''); setNotice(''); setBuying(subject);
+        try {
+            const res = await api.post('/api/account/subject', { subject });
+            signInWith(res.data);
+            forgetMySubject();
+            setNotice(`Your account is now for ${subject}.`);
+            await load();
+        } catch (err) {
+            setError(errorText(err));
+        } finally {
+            setBuying('');
+        }
     };
 
     const buy = async (subject) => {
@@ -93,7 +112,7 @@ export default function MyPlan() {
         <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
             <header>
                 <h1 className="text-2xl font-extrabold text-[#1a0605]">My plan</h1>
-                <p className="mt-1 text-sm text-slate-500">₹{plan?.priceInr ?? 199} a month for each subject, with unlimited question papers in that subject.</p>
+                <p className="mt-1 text-sm text-slate-500">One account is for one subject: ₹{plan?.priceInr ?? 199} a month, with unlimited question papers in it (NEET, JEE and CET patterns, and assignments).</p>
             </header>
 
             {error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{error}</div>}
@@ -114,15 +133,28 @@ export default function MyPlan() {
                         <p className="font-extrabold text-[#1a0605]">{plan?.freePapersLeft > 0 ? `${plan.freePapersLeft} free paper left` : 'Free paper used'}</p>
                         <p className="text-sm text-slate-600">
                             {plan?.freePapersLeft > 0
-                                ? <>Make any one paper free (NEET, JEE, CET or an assignment). <Link to="/papers/new" className="font-bold text-[#5f1c19] underline">Create it now</Link>.</>
-                                : 'Buy a subject below to keep making papers in it.'}
+                                ? <>Make one {plan.accountSubject || ''} paper free (NEET, JEE, CET or an assignment). <Link to="/papers/new" className="font-bold text-[#5f1c19] underline">Create it now</Link>.</>
+                                : `Buy ${plan?.accountSubject || 'your subject'} below to keep making papers.`}
                         </p>
                     </div>
                 </div>
             )}
 
+            {plan && !plan.unlimited && plan.role === 'teacher' && !plan.accountSubject && (
+                <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5">
+                    <p className="font-extrabold text-[#1a0605]">Choose your subject</p>
+                    <p className="mt-1 text-sm text-slate-600">Each account is for one subject. Your papers and your plan are for this subject only.</p>
+                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {plan.subjects.map(s => (
+                            <button key={s} type="button" disabled={!!buying} onClick={() => chooseSubject(s)}
+                                className="rounded-xl border border-[#5f1c19]/30 bg-white py-2.5 text-sm font-bold text-[#5f1c19] hover:bg-[#5f1c19] hover:text-amber-300 disabled:opacity-60">{s}</button>
+                        ))}
+                    </div>
+                </section>
+            )}
+
             <section className="grid sm:grid-cols-2 gap-4">
-                {(plan?.subjects || []).map(s => {
+                {(plan?.unlimited ? [] : (plan?.subjects || []).filter(s => s === plan?.accountSubject)).map(s => {
                     const on = active(s);
                     const end = endsFor(s);
                     const assigned = plan?.assignedSubject && s.toLowerCase().startsWith(String(plan.assignedSubject).toLowerCase().slice(0, 4));
@@ -155,8 +187,8 @@ export default function MyPlan() {
             )}
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5">
-                <p className="font-extrabold text-[#1a0605]">Need several or all subjects?</p>
-                <p className="mt-1 text-sm text-slate-600">Contact us for all-subject and institution plans.</p>
+                <p className="font-extrabold text-[#1a0605]">Teach another subject?</p>
+                <p className="mt-1 text-sm text-slate-600">Create another account for it with a different email, or contact us for institution plans. To change this account's subject, contact us.</p>
                 <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold text-[#5f1c19]">
                     <a href="mailto:hello@manchestertechnologies.in" className="flex items-center gap-1.5"><Mail size={15} /> hello@manchestertechnologies.in</a>
                     <a href="tel:+919036351517" className="flex items-center gap-1.5"><Phone size={15} /> 9036351517</a>

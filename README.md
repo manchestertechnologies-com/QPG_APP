@@ -89,7 +89,11 @@ a production build for testing: it would talk to the live server.
 
 ## Teacher sign-up and plans
 
-- **Sign-up** (`/signup`): name, email and mobile; a 6-digit code is emailed (SMTP settings); then a password.
+- **One account, one subject**: a teacher picks Physics, Chemistry, Mathematics or Biology at sign-up, and every paper and
+  purchase is for that subject. Papers keep the exam patterns with that subject only: NEET 45 questions (Biology: Botany 45
+  + Zoology 45), JEE 25 (last 5 numerical), CET 60. Only the administrator can change a teacher's subject (paid time moves
+  with it). All-subject access (trial account, institution plans) lifts the limit.
+- **Sign-up** (`/signup`): name, email, mobile and subject; a 6-digit code is emailed (SMTP settings); then a password.
   **Forgot password** (`/forgot-password`) works the same way.
 - **Free paper**: every new teacher may make `FREE_PAPERS` (1) paper of any kind before buying. Its questions can be
   chosen during its first 7 days.

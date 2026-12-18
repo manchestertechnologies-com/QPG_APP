@@ -26,13 +26,20 @@ describe('planRules', () => {
     });
 
     test('new paper: covered, free paper, or plan needed', () => {
-        const physics = { subscriptions: [{ subject: 'Physics', endsAt: future }], freePapersUsed: 1 };
+        const physics = { accountSubject: 'Physics', subscriptions: [{ subject: 'Physics', endsAt: future }], freePapersUsed: 1 };
         expect(decideNewPaper({ role: 'teacher', access: physics, subjects: ['Physics'], now })).toEqual({ ok: true, free: false });
-        expect(decideNewPaper({ role: 'teacher', access: physics, subjects: ['Physics', 'Chemistry'], now })).toEqual({ ok: false, missing: ['Chemistry'] });
-        expect(decideNewPaper({ role: 'teacher', access: { freePapersUsed: 0 }, subjects: ['Physics', 'Chemistry'], now })).toEqual({ ok: true, free: true });
-        expect(decideNewPaper({ role: 'teacher', access: { freePapersUsed: 1 }, subjects: ['Biology'], freePapers: 1, now })).toEqual({ ok: false, missing: ['Biology'] });
+        expect(decideNewPaper({ role: 'teacher', access: { accountSubject: 'Physics', freePapersUsed: 0 }, subjects: ['Physics'], now })).toEqual({ ok: true, free: true });
+        expect(decideNewPaper({ role: 'teacher', access: { accountSubject: 'Biology', freePapersUsed: 1 }, subjects: ['Botany', 'Zoology'], freePapers: 1, now })).toEqual({ ok: false, missing: ['Biology'] });
         expect(decideNewPaper({ role: 'admin', access: null, subjects: ['Biology'], now }).ok).toBe(true);
         expect(decideNewPaper({ role: 'teacher', access: { allAccess: true, freePapersUsed: 5 }, subjects: ['Biology', 'Physics'], now })).toEqual({ ok: true, free: false });
+    });
+
+    test('one account, one subject', () => {
+        const fresh = { accountSubject: 'Physics', freePapersUsed: 0 };
+        expect(decideNewPaper({ role: 'teacher', access: fresh, subjects: ['Physics', 'Chemistry'], now })).toMatchObject({ ok: false, reason: 'OTHER_SUBJECT', own: 'Physics', outside: ['Chemistry'] });
+        expect(decideNewPaper({ role: 'teacher', access: { accountSubject: 'Maths', assignedSubject: 'Maths' }, subjects: ['Mathematics'], now })).toEqual({ ok: true, free: false });
+        expect(decideNewPaper({ role: 'teacher', access: { accountSubject: null, freePapersUsed: 0 }, subjects: ['Physics'], now })).toMatchObject({ ok: false, reason: 'NO_SUBJECT' });
+        expect(decideEdit({ role: 'teacher', access: { ...fresh, subscriptions: [{ subject: 'Physics', endsAt: future }] }, paper: {}, changed: ['Chemistry'], now })).toMatchObject({ ok: false, reason: 'OTHER_SUBJECT' });
     });
 
     test('changed subjects compare chosen question ids per subject', () => {
@@ -43,13 +50,13 @@ describe('planRules', () => {
     });
 
     test('editing: covered subjects yes; the free paper only in its first days', () => {
-        const none = { freePapersUsed: 1 };
+        const none = { accountSubject: 'Physics', freePapersUsed: 1 };
         const fresh = { metadata: { planFree: true }, createdAt: new Date(now - DAY).toISOString() };
         const old = { metadata: { planFree: true }, createdAt: new Date(now - 30 * DAY).toISOString() };
         expect(decideEdit({ role: 'teacher', access: none, paper: fresh, changed: ['Physics'], now }).ok).toBe(true);
         expect(decideEdit({ role: 'teacher', access: none, paper: old, changed: ['Physics'], now })).toEqual({ ok: false, missing: ['Physics'] });
         expect(decideEdit({ role: 'teacher', access: none, paper: { metadata: {} }, changed: ['Physics'], now }).ok).toBe(false);
-        expect(decideEdit({ role: 'teacher', access: { subscriptions: [{ subject: 'Physics', endsAt: future }] }, paper: old, changed: ['Physics'], now }).ok).toBe(true);
+        expect(decideEdit({ role: 'teacher', access: { accountSubject: 'Physics', subscriptions: [{ subject: 'Physics', endsAt: future }] }, paper: old, changed: ['Physics'], now }).ok).toBe(true);
         expect(decideEdit({ role: 'teacher', access: none, paper: { examId: 3 }, changed: ['Physics'], now }).ok).toBe(true);
     });
 
