@@ -288,6 +288,10 @@ async function init() {
         console.log('✅ Seeded welcome notification');
     }
 
+    // Accounts and plans: sign-up codes, subjects bought or given, payments, and per-account plan columns
+    await pool.query(require('../services/plans').PLAN_SCHEMA_SQL);
+    console.log('✅ Ensured plan tables (otps, payments, subscriptions)');
+
     console.log('🎉 Supabase PostgreSQL Database Initialized Successfully!');
     await pool.end();
 }

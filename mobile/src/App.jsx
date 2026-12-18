@@ -8,6 +8,8 @@ import MaintenanceGate from './maintenance/MaintenanceGate';
 // Each page is its own chunk: the app used to ship as one ~2 MB script that every lab terminal had to download
 // before the first screen could appear.
 const UnifiedLogin = lazy(() => import('./pages/auth/UnifiedLogin'));
+const SignUp = lazy(() => import('./pages/auth/SignUp'));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const TeacherDashboard = lazy(() => import('./pages/teacher/TeacherDashboard'));
 // The question-paper screens: create -> paper (one box per subject) -> choose questions -> print
@@ -73,6 +75,8 @@ function App() {
                     <Routes>
                         {/* Unified Public Login */}
                         <Route path="/" element={<UnifiedLogin />} />
+                        <Route path="/signup" element={<SignUp />} />
+                        <Route path="/forgot-password" element={<ForgotPassword />} />
 
                         {/* Admin Routes */}
                         <Route path="/admin/dashboard/*" element={

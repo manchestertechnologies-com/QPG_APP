@@ -87,6 +87,25 @@ cd mobile && npm test
 in-memory database. It reads questions from the shared banks and writes nothing to them. Never run `vite preview` on
 a production build for testing: it would talk to the live server.
 
+## Teacher sign-up and plans
+
+- **Sign-up** (`/signup`): name, email and mobile; a 6-digit code is emailed (SMTP settings); then a password.
+  **Forgot password** (`/forgot-password`) works the same way.
+- **Free paper**: every new teacher may make `FREE_PAPERS` (1) paper of any kind before buying. Its questions can be
+  chosen during its first 7 days.
+- **Plans**: `PLAN_PRICE_INR` (₹199) per subject for `PLAN_DAYS` (30) days, paid with Razorpay on **My plan**. A paper
+  needs every subject in it (Physics, Chemistry, Mathematics, Biology; Botany and Zoology count as Biology). Buying again
+  adds a month after the current end. Names, dates, print settings and printing of existing papers are never blocked.
+- **Razorpay**: set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (test keys first). In Razorpay, add a webhook to
+  `https://<api-host>/api/account/razorpay/webhook` for `payment.captured` with `RAZORPAY_WEBHOOK_SECRET`, so a payment
+  is added even when the teacher closes the page before it confirms. A payment is added once, whichever arrives first.
+- **Administrator**: *Teachers & plans* lists teachers, their subjects and payments, and gives or ends a subject or
+  all-subject access (for all-subject and institution plans). Teachers the administrator creates keep their assigned
+  subject without paying.
+- **Trial account** (all subjects, unlimited): set `TRIAL_EMAIL` and `TRIAL_PASSWORD` in `backend/.env`, then
+  `npm --prefix backend run trial:account`.
+- The tables (`otps`, `payments`, `subscriptions` and a few columns on `users`) are created in `manchester_qpg` on first use.
+
 ## Maintenance mode
 
 Admin → System switches on the "updates going on" screen. Admins can still sign in. If the site is down, set

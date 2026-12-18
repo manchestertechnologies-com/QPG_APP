@@ -4,7 +4,7 @@
  */
 import { useContext, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { LayoutDashboard, FilePlus2, Database, FolderOpen, Trophy, Archive, Image as ImageIcon, Info } from 'lucide-react';
+import { LayoutDashboard, FilePlus2, Database, FolderOpen, Trophy, Archive, Image as ImageIcon, Info, CreditCard } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import { PortalShell } from '../admin/admin-dashboard/AdminShell';
 import PaperHome from '../../papers/PaperHome';
@@ -14,6 +14,7 @@ import GrandTestList from '../admin/GrandTestList';
 import { GrandTestHome } from '../../papers/GrandTests';
 import PreviousYearPapers from '../admin/PreviousYearPapers';
 import AboutPlans from '../AboutPlans';
+import MyPlan from './MyPlan';
 
 const TEACHER_NAV = [
     {
@@ -31,8 +32,9 @@ const TEACHER_NAV = [
         ],
     },
     {
-        group: 'Help',
+        group: 'Account',
         items: [
+            { title: 'My plan', path: '/teacher/dashboard/plan', Icon: CreditCard, desc: 'Your subjects, free paper and payments' },
             { title: 'About & Plans', path: '/teacher/dashboard/about', Icon: Info, desc: 'Manchester Technologies, plans and contact' },
         ],
     },
@@ -43,6 +45,7 @@ const teacherTitleFor = (pathname) => {
     if (pathname.includes('grand-tests')) return 'Grand Tests';
     if (pathname.includes('previous-year-papers')) return 'Previous Year Papers';
     if (pathname.includes('/about')) return 'About & Plans';
+    if (pathname.includes('/plan')) return 'My plan';
     return 'Question papers';
 };
 
@@ -52,8 +55,8 @@ const TeacherDashboard = () => {
     const nav = TEACHER_NAV;
 
     const cfg = {
-        id: 'teacher', home: '/teacher/dashboard', portal: `Faculty portal · ${user?.subject || 'PCMB'}`, nav, titleFor: teacherTitleFor,
-        user: { initials: user?.subject ? user.subject.substring(0, 2).toUpperCase() : 'FC', name: user?.name || 'Faculty member', sub: `${user?.subject || 'PCMB'} department` },
+        id: 'teacher', home: '/teacher/dashboard', portal: user?.subject ? `Faculty portal · ${user.subject}` : 'Faculty portal', nav, titleFor: teacherTitleFor,
+        user: { initials: (user?.name || 'Faculty').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(), name: user?.name || 'Faculty member', sub: user?.subject ? `${user.subject} department` : 'Teacher' },
         actions: [], // a simple menu: papers, grand tests, previous year papers
         topRight: null,
         quickActions: [
@@ -71,6 +74,7 @@ const TeacherDashboard = () => {
                 <Route path="previous-year-papers" element={<GrandTestHome kind="pyq" />} />
                 <Route path="previous-year-papers/uploaded" element={<PreviousYearPapers />} />
                 <Route path="about" element={<AboutPlans />} />
+                <Route path="plan" element={<MyPlan />} />
                 <Route path="assignments" element={<Navigate to="/papers/new/ASSIGNMENT" replace />} />
                 <Route path="*" element={<Navigate to="/teacher/dashboard" replace />} />
             </Routes>

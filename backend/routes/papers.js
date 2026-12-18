@@ -9,6 +9,15 @@ const supabaseQuestions = require('../services/supabaseQuestions');
 const { createNotification } = require('./notifications');
 
 const storage = require('../services/postgresStorage');
+const plans = require('../services/plans');
+const { paperSubjects, decideNewPaper, decideEdit, changedSubjects } = require('../services/planRules');
+
+/** The answer when a teacher's plan does not cover a subject (the site shows "Buy" for these subjects). */
+const planNeeded = (res, missing) => res.status(402).json({
+    code: 'PLAN_REQUIRED',
+    missing,
+    msg: `Your plan does not include ${missing.join(', ')}. Buy ${missing.length > 1 ? 'these subjects' : 'it'} on the "My plan" page (₹${plans.settings().priceInr} a month ${missing.length > 1 ? 'each' : ''}) to make this paper.`.replace(' )', ')')
+});
 
 // Helper to record question usage and notify admin
 async function handlePaperFinalization(paper, user, exam = null, { notify = true } = {}) {
@@ -215,6 +224,18 @@ router.post('/', [auth, checkRole(['admin', 'teacher'])], async (req, res) => {
     try {
         const { examId, silent, ...rest } = req.body;
         const examType = req.body.examType || req.body.exam_type || (req.body.title && /CET|KCET/i.test(req.body.title) ? 'CET' : (req.body.title && /NEET/i.test(req.body.title) ? 'NEET' : 'CUSTOM'));
+        // Plans: a teacher's new paper must be covered by the subjects they have (or use their free paper).
+        let usedFree = false;
+        if (req.user.role === 'teacher' && !examId) {
+            const access = await plans.getAccess(req.user.id);
+            const decision = decideNewPaper({ role: req.user.role, access, subjects: paperSubjects(req.body), freePapers: plans.settings().freePapers });
+            if (!decision.ok) return planNeeded(res, decision.missing);
+            if (decision.free) {
+                if (!await plans.useFreePaper(req.user.id)) return planNeeded(res, paperSubjects(req.body));
+                usedFree = true;
+                rest.metadata = { ...(rest.metadata || {}), planFree: true };
+            }
+        }
         const paperData = {
             ...rest,
             examType,
@@ -224,7 +245,14 @@ router.post('/', [auth, checkRole(['admin', 'teacher'])], async (req, res) => {
             examId: examId || null
         };
 
-        const paper = await storage.savePaper(paperData);
+        let paper;
+        try {
+            paper = await storage.savePaper(paperData);
+        } catch (e) {
+            // the free paper is given back when the paper could not be saved
+            if (usedFree) await require('../config/postgres').query('UPDATE manchester_qpg.users SET free_papers_used = GREATEST(free_papers_used - 1, 0) WHERE id::text = $1', [String(req.user.id)]).catch(() => {});
+            throw e;
+        }
 
         // A paper joins a commissioned exam ONLY when it was created from that exam's subject block (examId). It is never attached
         // because its title happens to contain the exam's name: papers must not end up inside an exam by themselves.
@@ -349,6 +377,17 @@ router.put('/:id', [auth, checkRole(['teacher', 'admin'])], async (req, res) => 
 
         const updateData = { ...req.body };
         delete updateData.silent;
+        // Plans: changing the questions of a subject the teacher's plan does not cover is refused (the free paper may be
+        // changed during its first days). Names, dates and print settings can always be changed.
+        if (req.user.role === 'teacher') {
+            const changed = changedSubjects(paper, updateData);
+            if (changed.length) {
+                const decision = decideEdit({ role: req.user.role, access: await plans.getAccess(req.user.id), paper, changed });
+                if (!decision.ok) return planNeeded(res, decision.missing);
+            }
+        }
+        // planFree is set by the server only
+        if (updateData.metadata && typeof updateData.metadata === 'object') updateData.metadata = { ...updateData.metadata, planFree: Boolean(paper.metadata && paper.metadata.planFree) || undefined };
         // The P/Q/R/S seed is fixed when the paper is first saved; an update can never replace or drop it.
         const keepSeed = paper.metadata && paper.metadata.pqrsSeed;
         if (keepSeed) updateData.metadata = { ...(updateData.metadata || paper.metadata || {}), pqrsSeed: keepSeed };

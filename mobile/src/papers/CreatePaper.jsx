@@ -1,7 +1,7 @@
 // Create a paper in two steps: 1) NEET / JEE / CET / Assignment, 2) name, date, time and how many questions per subject.
 // The same details form is used later to change a paper's details.
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Atom, FlaskConical, Calculator, Leaf, NotebookPen, Check } from 'lucide-react';
 import { ALL_SUBJECTS, EXAM_TYPES, KIND_ORDER, KIND_STYLE, subjectRow } from './examTypes';
 import { createExam, loadExam, saveDetails, errorText } from './paperApi';
@@ -195,6 +195,7 @@ export function NewPaperDetails() {
     const navigate = useNavigate();
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
+    const [planNeeded, setPlanNeeded] = useState(false);
     const t = EXAM_TYPES[kind];
     if (!t) return <ErrorBox text="Unknown kind of paper." />;
 
@@ -215,6 +216,8 @@ export function NewPaperDetails() {
             navigate(`/papers/${id}`, { replace: true });
         } catch (e) {
             setErr(errorText(e, 'Could not create the paper.'));
+            setPlanNeeded(e?.response?.status === 402);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             setBusy(false);
         }
     };
@@ -224,6 +227,7 @@ export function NewPaperDetails() {
             <TopBar back="/papers/new" title={`New ${t.label} paper`} subtitle="Step 2 of 2 · Details" />
             <main className="mx-auto max-w-3xl px-4 py-6">
                 {err && <ErrorBox text={err} />}
+                {planNeeded && <Link to="/teacher/dashboard/plan" className="mt-3 inline-flex rounded-xl bg-[#5f1c19] px-4 py-2.5 text-sm font-extrabold text-amber-300">Open My plan</Link>}
                 <DetailsForm initial={initial} onSubmit={submit} submitLabel="Create paper" busy={busy} />
             </main>
         </div>

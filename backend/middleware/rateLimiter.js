@@ -30,5 +30,15 @@ const apiLimiter = rateLimit({
     message: { msg: 'Too many requests. Please slow down.' }
 });
 
+/** Sign-up and password codes: 20 requests per 15 minutes per IP (each email also waits a minute between codes) */
+const codeLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => isTest,
+    message: { msg: 'Too many tries. Please wait a few minutes and try again.' }
+});
 
-module.exports = { loginLimiter, exportLimiter, apiLimiter };
+
+module.exports = { loginLimiter, exportLimiter, apiLimiter, codeLimiter };

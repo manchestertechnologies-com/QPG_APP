@@ -68,7 +68,15 @@ async function waitForHealth(timeoutMs) {
         JWT_SECRET: 'local-test-jwt-secret',
         ADMIN_PASSWORD: 'local-test-admin-pass',
         ALLOWED_ORIGINS: '',
-        SEED_FACULTY_PASSWORD: 'local-test-faculty-pass'
+        SEED_FACULTY_PASSWORD: 'local-test-faculty-pass',
+        // sign-up codes come back in the answer and payments are made locally (both only outside production)
+        OTP_DEV_ECHO: '1',
+        RAZORPAY_FAKE: '1',
+        RAZORPAY_KEY_ID: 'rzp_test_sandbox',
+        RAZORPAY_KEY_SECRET: 'sandbox-key-secret',
+        RAZORPAY_WEBHOOK_SECRET: 'sandbox-webhook-secret',
+        PLAN_PRICE_INR: '199',
+        FREE_PAPERS: '1'
     };
     // An environment file that contains ONLY the test values: nothing from the real backend/.env can leak in.
     const envFile = path.join(workDir, 'env.test');

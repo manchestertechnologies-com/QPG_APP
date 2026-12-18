@@ -215,6 +215,70 @@ const call = async (method, path, { token, body, raw } = {}) => {
   // ── cleanup of the draft ───────────────────────────────────────────────────
   ok((await call('DELETE', `/api/papers/${p2.data._id}`, { token: teacher1 })).status === 200, 'owner can delete own paper');
 
+  // ── sign-up, free paper, buying a subject ───────────────────────────────────
+  const crypto = require('crypto');
+  const mail = 'new.teacher@example.com';
+  const s1 = await call('POST', '/api/account/signup/start', { body: { name: 'New Teacher', email: mail, phone: '9876543210' } });
+  ok(s1.status === 200 && /^\d{6}$/.test(s1.data.devCode || ''), 'sign-up: a 6-digit code is made', JSON.stringify(s1.data));
+  ok((await call('POST', '/api/account/signup/start', { body: { name: 'New Teacher', email: mail } })).status === 429, 'sign-up: a second code within a minute is refused');
+  ok((await call('POST', '/api/account/signup/start', { body: { name: 'X', email: 'physics@gmail.com' } })).status === 409, 'sign-up: an email that has an account is refused');
+  ok((await call('POST', '/api/account/signup/verify', { body: { email: mail, code: '000000' === s1.data.devCode ? '111111' : '000000', password: 'teacher-pass-1' } })).status === 400, 'sign-up: a wrong code is refused');
+  ok((await call('POST', '/api/account/signup/verify', { body: { email: mail, code: s1.data.devCode, password: 'short' } })).status === 400, 'sign-up: a short password is refused');
+  const s2 = await call('POST', '/api/account/signup/verify', { body: { email: mail, code: s1.data.devCode, password: 'teacher-pass-1' } });
+  ok(s2.status === 200 && s2.data.token && s2.data.user.role === 'teacher', 'sign-up: the right code creates a teacher and signs in', JSON.stringify(s2.data).slice(0, 160));
+  ok((await call('POST', '/api/account/signup/verify', { body: { email: mail, code: s1.data.devCode, password: 'teacher-pass-1' } })).status === 400, 'sign-up: a code works only once');
+  ok((await call('POST', '/api/auth/login', { body: { email: mail, password: 'teacher-pass-1' } })).status === 200, 'sign-up: the new teacher can sign in');
+  const nt = s2.data.token;
+  let plan = await call('GET', '/api/account/plan', { token: nt });
+  ok(plan.status === 200 && plan.data.freePapersLeft === 1 && plan.data.covered.length === 0 && plan.data.priceInr === 199, 'plan: a new teacher has 1 free paper and no subjects', JSON.stringify(plan.data));
+  const neet = { title: 'Free NEET', examType: 'NEET', subject: 'Physics, Chemistry, Botany, Zoology', sections: ['Physics', 'Chemistry', 'Botany', 'Zoology'].map(s => ({ subject: s, questions: [] })), questions: [], silent: true };
+  const fp = await call('POST', '/api/papers', { token: nt, body: neet });
+  ok(fp.status === 200 && fp.data.metadata && fp.data.metadata.planFree === true, 'plan: the free paper can be any paper (NEET, 4 subjects)', JSON.stringify(fp.data).slice(0, 160));
+  const p402 = await call('POST', '/api/papers', { token: nt, body: { ...neet, title: 'Second' } });
+  ok(p402.status === 402 && p402.data.code === 'PLAN_REQUIRED' && p402.data.missing.length === 3, 'plan: a second paper needs the subjects (Physics, Chemistry, Biology)', JSON.stringify(p402.data));
+  const freeEdit = await call('PUT', `/api/papers/${fp.data._id}`, { token: nt, body: { ...neet, sections: [{ subject: 'Physics', questions: ['00000000-0000-0000-0000-000000000001'] }, ...neet.sections.slice(1)], silent: true } });
+  ok(freeEdit.status === 200, 'plan: the free paper\'s questions can be chosen', String(freeEdit.status));
+  ok((await call('POST', '/api/account/plan/order', { token: nt, body: { subject: 'English' } })).status === 400, 'buy: an unknown subject is refused');
+  const order = await call('POST', '/api/account/plan/order', { token: nt, body: { subject: 'Physics' } });
+  ok(order.status === 200 && order.data.amount === 19900 && order.data.subject === 'Physics' && order.data.keyId, 'buy: an order of ₹199 for Physics', JSON.stringify(order.data).slice(0, 160));
+  const forged = await call('POST', '/api/account/plan/verify', { token: nt, body: { razorpay_order_id: order.data.orderId, razorpay_payment_id: order.data.fake.paymentId, razorpay_signature: 'f'.repeat(64) } });
+  ok(forged.status === 400, 'buy: a wrong payment signature is refused');
+  ok((await call('GET', '/api/account/plan', { token: nt })).data.covered.length === 0, 'buy: nothing is added before the payment is confirmed');
+  const someoneElse = await call('POST', '/api/account/plan/verify', { token: teacher2, body: { razorpay_order_id: order.data.orderId, razorpay_payment_id: order.data.fake.paymentId, razorpay_signature: order.data.fake.signature } });
+  ok(someoneElse.status === 404, 'buy: another teacher cannot claim the payment', String(someoneElse.status));
+  const paid = await call('POST', '/api/account/plan/verify', { token: nt, body: { razorpay_order_id: order.data.orderId, razorpay_payment_id: order.data.fake.paymentId, razorpay_signature: order.data.fake.signature } });
+  ok(paid.status === 200 && paid.data.subject === 'Physics', 'buy: the confirmed payment adds Physics', JSON.stringify(paid.data));
+  // Razorpay's webhook for the same payment must not add a second month
+  const event = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: order.data.fake.paymentId, order_id: order.data.orderId } } } });
+  const sig = crypto.createHmac('sha256', 'sandbox-webhook-secret').update(event).digest('hex');
+  const wh = await fetch(B + '/api/account/razorpay/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-razorpay-signature': sig }, body: event });
+  ok(wh.status === 200, 'webhook: a signed notice is accepted', String(wh.status));
+  const whBad = await fetch(B + '/api/account/razorpay/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-razorpay-signature': 'bad' }, body: event });
+  ok(whBad.status === 400, 'webhook: an unsigned notice is refused', String(whBad.status));
+  plan = await call('GET', '/api/account/plan', { token: nt });
+  const ends = plan.data.subscriptions.find(s => s.subject === 'Physics')?.endsAt;
+  const daysLeft = ends ? (Date.parse(ends) - Date.now()) / 86400000 : 0;
+  ok(plan.data.covered.join() === 'Physics' && daysLeft > 29 && daysLeft <= 30.01, 'buy: Physics for one month (the webhook did not add another)', JSON.stringify(plan.data.subscriptions));
+  const phyPaper = await call('POST', '/api/papers', { token: nt, body: { title: 'Physics test', examType: 'ASSIGNMENT', subject: 'Physics', sections: [{ subject: 'Physics', questions: [] }], questions: [], silent: true } });
+  ok(phyPaper.status === 200, 'plan: Physics papers can now be made, as many as needed', String(phyPaper.status));
+  ok((await call('POST', '/api/papers', { token: nt, body: { title: 'Chem', subject: 'Chemistry', sections: [{ subject: 'Chemistry', questions: [] }], silent: true } })).status === 402, 'plan: Chemistry still needs buying');
+  // the administrator gives all subjects (all-subject plans and the trial account)
+  const accounts = await call('GET', '/api/admin/plans', { token: admin });
+  const me = (accounts.data.accounts || []).find(a => a.email === mail);
+  ok(accounts.status === 200 && me && me.signedUp && accounts.data.payments.some(p => p.email === mail && p.amount === 199), 'admin: the plans list shows the teacher and the ₹199 payment', JSON.stringify(accounts.data).slice(0, 200));
+  ok((await call('GET', '/api/admin/plans', { token: nt })).status === 403, 'admin plans: a teacher is refused');
+  ok((await call('POST', '/api/admin/plans/grant', { token: admin, body: { userId: me.id, subject: 'ALL', months: 0 } })).status === 200, 'admin: gives all subjects with no end date');
+  ok((await call('POST', '/api/papers', { token: nt, body: { title: 'Chem', subject: 'Chemistry', sections: [{ subject: 'Chemistry', questions: [] }], silent: true } })).status === 200, 'plan: with all subjects, Chemistry papers can be made');
+  ok((await call('POST', '/api/admin/plans/revoke', { token: admin, body: { userId: me.id, subject: 'ALL' } })).status === 200, 'admin: ends all-subject access');
+  ok((await call('POST', '/api/papers', { token: nt, body: { title: 'Chem 2', subject: 'Chemistry', sections: [{ subject: 'Chemistry', questions: [] }], silent: true } })).status === 402, 'plan: after that, Chemistry needs buying again');
+  ok((await call('POST', '/api/papers', { token: teacher1, body: { title: 'Assigned subject', subject: 'Physics', sections: [{ subject: 'Physics', questions: [] }], silent: true } })).status === 200, 'plan: a teacher the administrator created keeps their assigned subject');
+  // forgot password
+  const r1 = await call('POST', '/api/account/password/start', { body: { email: mail } });
+  ok(r1.status === 200 && /^\d{6}$/.test(r1.data.devCode || ''), 'forgot password: a code is made');
+  ok((await call('POST', '/api/account/password/start', { body: { email: 'nobody@example.com' } })).data.devCode === undefined, 'forgot password: an unknown email gets the same answer and no code');
+  ok((await call('POST', '/api/account/password/reset', { body: { email: mail, code: r1.data.devCode, password: 'teacher-pass-2' } })).status === 200, 'forgot password: the code sets a new password');
+  ok((await call('POST', '/api/auth/login', { body: { email: mail, password: 'teacher-pass-2' } })).status === 200, 'forgot password: the new password signs in');
+
   // ── rate limit ────────────────────────────────────────────────────────────────
   const burst = async (n, fn) => { const r = await Promise.all(Array.from({ length: n }, fn)); return r.reduce((m, x) => { m[x] = (m[x] || 0) + 1; return m; }, {}); };
   const general = await burst(350, async () => (await fetch(B + '/api/papers/proxy-image?url=x')).status);

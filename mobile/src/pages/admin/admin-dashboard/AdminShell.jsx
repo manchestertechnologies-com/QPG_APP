@@ -1,7 +1,7 @@
 import { useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-import { FilePlus2, Trophy, Archive, Menu, LogOut, ChevronLeft, ChevronsLeft, ChevronsRight, X, Search, Command, Keyboard, Settings2, Info } from 'lucide-react';
+import { FilePlus2, Trophy, Archive, Menu, LogOut, ChevronLeft, ChevronsLeft, ChevronsRight, X, Search, Command, Keyboard, Settings2, Info, Users } from 'lucide-react';
 import { AuthContext } from '../../../context/AuthContext';
 import { SPRING, CommandPalette, useCommandShortcut } from '../../../ui/motion';
 
@@ -19,6 +19,7 @@ export const ADMIN_NAV = [
     {
         group: 'Settings',
         items: [
+            { title: 'Teachers & plans', path: '/admin/dashboard/plans', Icon: Users, desc: 'Subjects, all-subject access, payments' },
             { title: 'System', path: '/admin/dashboard/system', Icon: Settings2, desc: 'Repeat rule, maintenance, health' },
             { title: 'About & Plans', path: '/admin/dashboard/about', Icon: Info, desc: 'Manchester Technologies, plans and contact' },
         ],
@@ -32,6 +33,7 @@ const isActivePath = (pathname, itemPath, home) => (itemPath === home
 export function pageTitleFor(pathname) {
     if (pathname.includes('create-paper')) return 'Question Papers';
     if (pathname.includes('/system')) return 'System';
+    if (pathname.includes('/plans')) return 'Teachers & plans';
     if (pathname.includes('/about')) return 'About & Plans';
     if (pathname.includes('commissioned-exams')) return 'Commissioned Exams';
     if (pathname.includes('results')) return 'Result Scorecards';

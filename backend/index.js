@@ -26,6 +26,7 @@ const examBlueprintRoutes = require('./routes/examBlueprints.js');
 const notificationRoutes = require('./routes/notifications.js');
 const examRoutes = require('./routes/exams.js');
 const draftRoutes = require('./routes/drafts.js');
+const accountRoutes = require('./routes/account.js');
 
 dotenv.config();
 
@@ -69,6 +70,8 @@ app.use(cors({
 // ─────────────────────────────────────────────────────────────────────────────
 // Body Parsing — Strict size limits
 // ─────────────────────────────────────────────────────────────────────────────
+// Razorpay signs the exact bytes it sends, so its webhook reads the raw body (before the JSON parser).
+app.post('/api/account/razorpay/webhook', express.raw({ type: '*/*', limit: '1mb' }), accountRoutes.razorpayWebhook);
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(cookieParser());
@@ -161,6 +164,7 @@ app.use('/api', maintenance.maintenanceGate());
 // API Routes
 // ─────────────────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
+app.use('/api/account', accountRoutes);
 app.use('/api/', apiLimiter);  // general budget per address
 app.use('/api/admin', adminRoutes);
 app.use('/api/questions', questionRoutes);

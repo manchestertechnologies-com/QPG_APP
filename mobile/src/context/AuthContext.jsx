@@ -73,6 +73,15 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    /** Signs in with an answer that already carries { token, user } (after sign-up). */
+    const signInWith = (data) => {
+        if (data && data.token) localStorage.setItem('token', data.token);
+        if (data && data.user) {
+            localStorage.setItem('user', JSON.stringify(data.user));
+            setUser(data.user);
+        }
+    };
+
     const logout = async () => {
         try {
             await api.post('/api/auth/logout');
@@ -87,7 +96,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, login, logout, loading }}>
+        <AuthContext.Provider value={{ user, login, signInWith, logout, loading }}>
             {!loading && children}
         </AuthContext.Provider>
     );

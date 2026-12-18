@@ -234,4 +234,57 @@ router.get('/questions-daily-stats', [auth, checkRole(['admin'])], async (req, r
     });
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Plans: teachers' subjects, all-subject access and payments
+//   GET  /api/admin/plans                          teachers with their subjects, and paid payments
+//   POST /api/admin/plans/grant   { userId, subject, months }   adds months to a subject ("ALL" = all-subject access)
+//   POST /api/admin/plans/revoke  { userId, subject }           ends a subject now ("ALL" = ends all-subject access)
+// ─────────────────────────────────────────────────────────────────────────────
+const plans = require('../services/plans');
+const { planSubject } = require('../services/planRules');
+
+router.get('/plans', [auth, checkRole(['admin'])], async (req, res) => {
+    try {
+        res.json({ ...(await plans.listAccounts()), settings: plans.settings() });
+    } catch (err) {
+        console.error('[ADMIN] plans:', err.message);
+        res.status(500).json({ msg: 'Could not read the plans.' });
+    }
+});
+
+router.post('/plans/grant', [auth, checkRole(['admin'])], async (req, res) => {
+    try {
+        const { userId, subject } = req.body || {};
+        const months = Math.min(Math.max(Number(req.body && req.body.months) || 1, 0), 120);
+        if (!userId) return res.status(400).json({ msg: 'Choose a teacher.' });
+        const exists = (await pool.query("SELECT 1 FROM manchester_qpg.users WHERE id::text = $1 AND role = 'teacher'", [String(userId)])).rowCount;
+        if (!exists) return res.status(404).json({ msg: 'Teacher not found.' });
+        if (String(subject).toUpperCase() === 'ALL') {
+            const until = months > 0 ? new Date(Date.now() + months * 30 * 24 * 60 * 60 * 1000).toISOString() : null; // 0 = no end
+            await plans.setAllAccess(userId, true, until);
+            return res.json({ msg: until ? `All subjects until ${until.slice(0, 10)}.` : 'All subjects, no end date.' });
+        }
+        if (!planSubject(subject)) return res.status(400).json({ msg: 'Choose Physics, Chemistry, Mathematics, Biology or all subjects.' });
+        const ends = await plans.grantSubject(userId, subject, { days: (months || 1) * 30, source: 'admin', createdBy: 'admin' });
+        return res.json({ msg: `${planSubject(subject)} until ${ends.toISOString().slice(0, 10)}.` });
+    } catch (err) {
+        console.error('[ADMIN] plans/grant:', err.message);
+        res.status(500).json({ msg: 'Could not give the subject.' });
+    }
+});
+
+router.post('/plans/revoke', [auth, checkRole(['admin'])], async (req, res) => {
+    try {
+        const { userId, subject } = req.body || {};
+        if (!userId) return res.status(400).json({ msg: 'Choose a teacher.' });
+        if (String(subject).toUpperCase() === 'ALL') await plans.setAllAccess(userId, false);
+        else if (planSubject(subject)) await plans.revokeSubject(userId, subject);
+        else return res.status(400).json({ msg: 'Choose a subject.' });
+        return res.json({ msg: 'Done.' });
+    } catch (err) {
+        console.error('[ADMIN] plans/revoke:', err.message);
+        res.status(500).json({ msg: 'Could not remove the subject.' });
+    }
+});
+
 module.exports = router;

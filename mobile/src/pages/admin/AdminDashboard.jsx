@@ -48,6 +48,7 @@ import PaperHome from '../../papers/PaperHome';
 import api from '../../api';
 import { AdminShell } from './admin-dashboard/AdminShell';
 import { FLOW } from '../../papers/paperApi';
+import AdminPlans from './AdminPlans';
 
 const DashboardHome = ({ view = 'home' }) => {
     const { user, logout } = useContext(AuthContext);
@@ -1259,6 +1260,7 @@ const AdminDashboard = () => (
             <Route path="older-papers" element={<DashboardHome />} />
             <Route path="commissioned-exams" element={<Navigate to="/admin/dashboard/create-paper" replace />} />
             <Route path="system" element={<SystemSettings />} />
+            <Route path="plans" element={<AdminPlans />} />
             <Route path="about" element={<AboutPlans />} />
             <Route path="create-paper" element={<PaperHome />} />
             <Route path="upload-template" element={<UploadTemplate />} />
