@@ -14,7 +14,7 @@ const { PLAN_SCHEMA_SQL } = require('../services/plans');
 (async () => {
     const email = String(process.env.TRIAL_EMAIL || '').trim().toLowerCase();
     const password = String(process.env.TRIAL_PASSWORD || '');
-    if (!email || password.length < 8) throw new Error('Set TRIAL_EMAIL and TRIAL_PASSWORD (8+ characters) in backend/.env first.');
+    if (!email || password.length < 6) throw new Error('Set TRIAL_EMAIL and TRIAL_PASSWORD (6+ characters) in backend/.env first.');
     const url = process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
     if (!url) throw new Error('Set DATABASE_URL in backend/.env first.');
     const pool = new Pool({ connectionString: url, ssl: buildSsl(), max: 1 });
