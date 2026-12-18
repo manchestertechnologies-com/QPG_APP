@@ -74,6 +74,8 @@ function subjectLock(access, subjects, now = Date.now()) {
  */
 function decideNewPaper({ role, access, subjects, freePapers = 1, now = Date.now() }) {
     if (role === 'admin') return { ok: true, free: false };
+    // a teacher's paper has one subject, even with all-subject access
+    if (new Set((subjects || []).map(planSubject).filter(Boolean)).size > 1) return { ok: false, reason: 'ONE_SUBJECT', missing: [] };
     const lock = subjectLock(access, subjects, now);
     if (lock) return lock;
     const covered = coveredSubjects(access, now);

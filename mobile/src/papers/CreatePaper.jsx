@@ -1,9 +1,9 @@
 // Create a paper in two steps: 1) NEET / JEE / CET / Assignment, 2) name, date, time and how many questions per subject.
 // The same details form is used later to change a paper's details.
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Atom, FlaskConical, Calculator, Leaf, NotebookPen, Check } from 'lucide-react';
-import { ALL_SUBJECTS, EXAM_TYPES, KIND_ORDER, KIND_STYLE, subjectRow, singleSubjectPattern, subjectNamesFor } from './examTypes';
+import { ALL_SUBJECTS, EXAM_TYPES, KIND_ORDER, KIND_STYLE, subjectRow, singleSubjectPattern, subjectNamesFor, planSubjectOf, PLAN_SUBJECTS } from './examTypes';
 import { useMySubject } from './useMySubject';
 import { createExam, loadExam, saveDetails, errorText } from './paperApi';
 import { TopBar, Btn, Loading, ErrorBox, useHomePath } from './ui';
@@ -22,11 +22,30 @@ function NoSubject() {
     );
 }
 
+/** A teacher with all subjects (trial account) picks the one subject of this paper. */
+function PickSubject({ onPick }) {
+    return (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="font-bold text-slate-900">Which subject is this paper for?</p>
+            <p className="mt-1 text-sm text-slate-500">Each paper has one subject, in the NEET, JEE or CET pattern.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {PLAN_SUBJECTS.map(s => (
+                    <button key={s} type="button" onClick={() => onPick(s)}
+                        className="rounded-xl border-2 border-slate-200 bg-white py-3 text-sm font-bold text-slate-800 hover:border-[#5f1c19] hover:text-[#5f1c19]">{s}</button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 /** Step 1 - choose the kind of paper. */
 export function ChooseKind() {
     const navigate = useNavigate();
     const home = useHomePath();
-    const { ready, own } = useMySubject();
+    const [params, setParams] = useSearchParams();
+    const { ready, own: accountSubject, unlimited } = useMySubject();
+    const picked = unlimited ? planSubjectOf(params.get('subject')) : null;
+    const own = accountSubject || picked; // the one subject of this paper
     const kinds = KIND_ORDER.filter(k => !own || singleSubjectPattern(k, own));
     return (
         <div className="min-h-screen bg-slate-50">
@@ -34,8 +53,12 @@ export function ChooseKind() {
             <main className="mx-auto max-w-4xl px-4 py-8">
                 {!ready && <Loading />}
                 {ready && own === '' && <NoSubject />}
-                {ready && own && <p className="mb-4 text-sm font-semibold text-slate-600">Your account is for <span className="text-slate-900">{own}</span>. Each paper follows the exam's pattern with {own} only.</p>}
-                {ready && own !== '' && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {ready && unlimited && !picked && <PickSubject onPick={s => setParams({ subject: s })} />}
+                {ready && own && <p className="mb-4 text-sm font-semibold text-slate-600">
+                    {picked ? <>Paper for <span className="text-slate-900">{own}</span> (your account has all subjects). <button type="button" onClick={() => setParams({})} className="font-bold text-[#5f1c19] underline">Change subject</button></>
+                        : <>Your account is for <span className="text-slate-900">{own}</span>. Each paper follows the exam's pattern with {own} only.</>}
+                </p>}
+                {ready && own !== '' && !(unlimited && !picked) && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {kinds.map(k => {
                         const t = EXAM_TYPES[k];
                         const single = own ? singleSubjectPattern(k, own) : null;
@@ -43,7 +66,7 @@ export function ChooseKind() {
                         return (
                             <button
                                 key={k}
-                                onClick={() => navigate(`/papers/new/${k}`)}
+                                onClick={() => navigate(`/papers/new/${k}${picked ? `?subject=${picked}` : ''}`)}
                                 className={`flex items-start gap-4 rounded-2xl border-2 border-slate-200 bg-white p-6 text-left shadow-sm transition hover:shadow-md ${KIND_STYLE[k].ring}`}
                             >
                                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white ${KIND_STYLE[k].solid}`}><Icon className="h-6 w-6" /></span>
@@ -219,10 +242,13 @@ export function NewPaperDetails() {
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const [planNeeded, setPlanNeeded] = useState(false);
-    const { ready, own } = useMySubject();
+    const [params] = useSearchParams();
+    const { ready, own: accountSubject, unlimited } = useMySubject();
+    const own = accountSubject || (unlimited ? planSubjectOf(params.get('subject')) : null); // the one subject of this paper
     const t = EXAM_TYPES[kind];
     if (!t) return <ErrorBox text="Unknown kind of paper." />;
     if (!ready) return <Loading />;
+    if (unlimited && !own) return <Navigate replace to="/papers/new" />;
     if (own === '') return <main className="mx-auto max-w-3xl px-4 py-6"><NoSubject /></main>;
     const single = own ? singleSubjectPattern(kind, own) : null;
     if (own && !single) return <main className="mx-auto max-w-3xl px-4 py-6"><ErrorBox text={`${t.label} has no ${own} section. Choose another kind of paper.`} /></main>;

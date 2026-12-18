@@ -15,6 +15,7 @@ const { paperSubjects, decideNewPaper, decideEdit, changedSubjects } = require('
 /** The answer when a teacher's plan does not cover a subject (the site shows "Buy" for these subjects). */
 /** The answer when a paper breaks the plan: one subject per account (403/409), or a subject not bought (402). */
 const refuse = (res, d) => {
+    if (d.reason === 'ONE_SUBJECT') return res.status(400).json({ code: 'ONE_SUBJECT', msg: 'A paper has one subject. Make a separate paper for each subject.' });
     if (d.reason === 'NO_SUBJECT') return res.status(409).json({ code: 'SUBJECT_REQUIRED', msg: 'Choose your subject on the "My plan" page first.' });
     if (d.reason === 'OTHER_SUBJECT') return res.status(403).json({ code: 'OTHER_SUBJECT', own: d.own, outside: d.outside, msg: `Your account is for ${d.own}. Papers can only have ${d.own} questions.` });
     return planNeeded(res, d.missing);

@@ -256,7 +256,8 @@ router.get('/plans', [auth, checkRole(['admin'])], async (req, res) => {
 router.post('/plans/grant', [auth, checkRole(['admin'])], async (req, res) => {
     try {
         const { userId, subject } = req.body || {};
-        const months = Math.min(Math.max(Number(req.body && req.body.months) || 1, 0), 120);
+        const raw = Number(req.body && req.body.months);
+        const months = Number.isFinite(raw) ? Math.min(Math.max(Math.round(raw), 0), 120) : 1; // 0 = no end date (all subjects only)
         if (!userId) return res.status(400).json({ msg: 'Choose a teacher.' });
         const teacher = (await pool.query("SELECT subject FROM manchester_qpg.users WHERE id::text = $1 AND role = 'teacher'", [String(userId)])).rows[0];
         if (!teacher) return res.status(404).json({ msg: 'Teacher not found.' });

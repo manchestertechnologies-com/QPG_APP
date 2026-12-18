@@ -234,7 +234,8 @@ const call = async (method, path, { token, body, raw } = {}) => {
   ok(plan.status === 200 && plan.data.freePapersLeft === 1 && plan.data.covered.length === 0 && plan.data.priceInr === 199 && plan.data.accountSubject === 'Physics', 'plan: a new teacher has 1 free paper, subject Physics, nothing bought', JSON.stringify(plan.data));
   const mixed = { title: 'Full NEET', examType: 'NEET', subject: 'Physics, Chemistry, Botany, Zoology', sections: ['Physics', 'Chemistry', 'Botany', 'Zoology'].map(s => ({ subject: s, questions: [] })), questions: [], silent: true };
   const other = await call('POST', '/api/papers', { token: nt, body: mixed });
-  ok(other.status === 403 && other.data.code === 'OTHER_SUBJECT', 'one subject: a paper with other subjects is refused, even the free one', JSON.stringify(other.data));
+  ok(other.status === 400 && other.data.code === 'ONE_SUBJECT', 'one subject: a paper with several subjects is refused, even the free one', JSON.stringify(other.data));
+  ok((await call('POST', '/api/papers', { token: nt, body: { ...mixed, subject: 'Chemistry', sections: [{ subject: 'Chemistry', questions: [] }] } })).status === 403, 'one subject: a paper in another subject is refused');
   ok((await call('GET', '/api/account/plan', { token: nt })).data.freePapersLeft === 1, 'one subject: the refused paper did not use the free paper');
   const neet = { title: 'Free NEET Physics', examType: 'NEET', subject: 'Physics', sections: [{ subject: 'Physics', questions: [] }], questions: [], silent: true };
   const fp = await call('POST', '/api/papers', { token: nt, body: neet });
@@ -277,7 +278,9 @@ const call = async (method, path, { token, body, raw } = {}) => {
   ok(accounts.status === 200 && me && me.signedUp && accounts.data.payments.some(p => p.email === mail && p.amount === 199), 'admin: the plans list shows the teacher and the ₹199 payment', JSON.stringify(accounts.data).slice(0, 200));
   ok((await call('GET', '/api/admin/plans', { token: nt })).status === 403, 'admin plans: a teacher is refused');
   ok((await call('POST', '/api/admin/plans/grant', { token: admin, body: { userId: me.id, subject: 'ALL', months: 0 } })).status === 200, 'admin: gives all subjects with no end date');
+  ok((await call('GET', '/api/account/plan', { token: nt })).data.allAccessUntil === null, 'admin: "no end date" really has no end date');
   ok((await call('POST', '/api/papers', { token: nt, body: { title: 'Chem', subject: 'Chemistry', sections: [{ subject: 'Chemistry', questions: [] }], silent: true } })).status === 200, 'plan: with all subjects, Chemistry papers can be made');
+  ok((await call('POST', '/api/papers', { token: nt, body: mixed })).status === 400, 'one subject: even with all subjects, a paper has one subject');
   ok((await call('POST', '/api/admin/plans/revoke', { token: admin, body: { userId: me.id, subject: 'ALL' } })).status === 200, 'admin: ends all-subject access');
   ok((await call('POST', '/api/papers', { token: nt, body: { title: 'Chem 2', subject: 'Chemistry', sections: [{ subject: 'Chemistry', questions: [] }], silent: true } })).status === 403, 'plan: after that, Chemistry is refused again');
   ok((await call('POST', '/api/admin/plans/grant', { token: admin, body: { userId: me.id, subject: 'Chemistry', months: 1 } })).status === 400, 'admin: cannot give a second subject');

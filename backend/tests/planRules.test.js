@@ -31,12 +31,13 @@ describe('planRules', () => {
         expect(decideNewPaper({ role: 'teacher', access: { accountSubject: 'Physics', freePapersUsed: 0 }, subjects: ['Physics'], now })).toEqual({ ok: true, free: true });
         expect(decideNewPaper({ role: 'teacher', access: { accountSubject: 'Biology', freePapersUsed: 1 }, subjects: ['Botany', 'Zoology'], freePapers: 1, now })).toEqual({ ok: false, missing: ['Biology'] });
         expect(decideNewPaper({ role: 'admin', access: null, subjects: ['Biology'], now }).ok).toBe(true);
-        expect(decideNewPaper({ role: 'teacher', access: { allAccess: true, freePapersUsed: 5 }, subjects: ['Biology', 'Physics'], now })).toEqual({ ok: true, free: false });
+        expect(decideNewPaper({ role: 'teacher', access: { allAccess: true, freePapersUsed: 5 }, subjects: ['Botany', 'Zoology'], now })).toEqual({ ok: true, free: false });
+        expect(decideNewPaper({ role: 'teacher', access: { allAccess: true }, subjects: ['Biology', 'Physics'], now })).toMatchObject({ ok: false, reason: 'ONE_SUBJECT' });
     });
 
     test('one account, one subject', () => {
         const fresh = { accountSubject: 'Physics', freePapersUsed: 0 };
-        expect(decideNewPaper({ role: 'teacher', access: fresh, subjects: ['Physics', 'Chemistry'], now })).toMatchObject({ ok: false, reason: 'OTHER_SUBJECT', own: 'Physics', outside: ['Chemistry'] });
+        expect(decideNewPaper({ role: 'teacher', access: fresh, subjects: ['Chemistry'], now })).toMatchObject({ ok: false, reason: 'OTHER_SUBJECT', own: 'Physics', outside: ['Chemistry'] });
         expect(decideNewPaper({ role: 'teacher', access: { accountSubject: 'Maths', assignedSubject: 'Maths' }, subjects: ['Mathematics'], now })).toEqual({ ok: true, free: false });
         expect(decideNewPaper({ role: 'teacher', access: { accountSubject: null, freePapersUsed: 0 }, subjects: ['Physics'], now })).toMatchObject({ ok: false, reason: 'NO_SUBJECT' });
         expect(decideEdit({ role: 'teacher', access: { ...fresh, subscriptions: [{ subject: 'Physics', endsAt: future }] }, paper: {}, changed: ['Chemistry'], now })).toMatchObject({ ok: false, reason: 'OTHER_SUBJECT' });
