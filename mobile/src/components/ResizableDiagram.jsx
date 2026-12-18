@@ -16,6 +16,7 @@
  */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { resolveImageUrl } from './QuestionImage';
+import { API_URL } from '../api';
 
 function parsePx(val, fallback = 180) {
     if (typeof val === 'number' && !isNaN(val) && val > 0) return val;
@@ -176,7 +177,7 @@ export default function ResizableDiagram({
         if (attempt <= 3) {
             const delay = 150 * attempt;
             retryTimerRef.current = setTimeout(() => {
-                const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+                const API_BASE = API_URL;
                 if (attempt === 1) {
                     // Attempt 1: Add cache buster query parameter to force browser to re-request
                     const sep = src.includes('?') ? '&' : '?';

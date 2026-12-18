@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { API_URL } from '../api';
 
 /**
  * Universal Image URL resolver:
@@ -36,7 +37,7 @@ export function resolveImageUrl(src) {
     }
 
     // Local relative path fallback
-    const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+    const API_BASE = API_URL;
     if (trimmed.startsWith('/')) {
         return `${API_BASE}${trimmed}`;
     }
@@ -92,7 +93,7 @@ export default function QuestionImage({
         if (attempt <= 3) {
             const delay = 150 * attempt;
             retryTimerRef.current = setTimeout(() => {
-                const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+                const API_BASE = API_URL;
                 if (attempt === 1) {
                     const sep = rawResolved.includes('?') ? '&' : '?';
                     setCurrentSrc(`${rawResolved}${sep}_cb=${Date.now()}`);
