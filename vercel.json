@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "buildCommand": "npm --prefix client run build",
-  "installCommand": "npm --prefix client install",
-  "outputDirectory": "client/dist",
+  "buildCommand": "npm --prefix mobile run build",
+  "installCommand": "npm --prefix mobile install",
+  "outputDirectory": "mobile/dist",
   "rewrites": [
     {
       "source": "/api/(.*)",

@@ -1,6 +1,6 @@
 # Motion and interaction design — paper wizard
 
-Code: `client/src/ui/motion/index.jsx` (the kit) and `client/src/pages/teacher/CommissionedExam.jsx` (where it is used).
+Code: `mobile/src/ui/motion/index.jsx` (the kit) and `mobile/src/pages/teacher/CommissionedExam.jsx` (where it is used).
 Library: `framer-motion` 11. Everything respects the system "reduce motion" setting (`MotionConfig reducedMotion="user"`).
 
 ## Principles

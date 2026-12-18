@@ -6,8 +6,8 @@ A web app for teachers and administrators to build NEET, JEE, CET and assignment
 print them (paper, paper + answers, answer key, solutions) and export them to PDF and Word. It also opens the shared
 grand-test and previous-year paper library.
 
-- `client/`: React + Vite website (Vercel)
-- `server/`: Node + Express API (Render)
+- `mobile/`: React + Vite website (Vercel, root directory `mobile`)
+- `backend/`: Node + Express API (Render, root directory `backend`)
 
 ## What it does
 
@@ -41,7 +41,7 @@ database another app already uses (that app's `public.users` and other tables ar
 ### Make the shared databases refuse writes themselves
 
 Give this app its own database user that can only read. Run this once per subject database, in the Supabase SQL editor,
-signed in as the project owner. Pick a long random password and keep it only in `server/.env`.
+signed in as the project owner. Pick a long random password and keep it only in `backend/.env`.
 
 ```sql
 CREATE ROLE qpg_readonly WITH LOGIN PASSWORD 'choose-a-long-random-password';
@@ -63,7 +63,7 @@ whose role only has `SELECT` on the library tables, or use the anon key with a r
 ## Set up
 
 ```bash
-cd server && npm ci
+cd backend && npm ci
 cp .env.example .env          # fill in every value (never commit .env)
 npm run init:db               # creates this site's tables in DATABASE_URL
 npm start
@@ -72,15 +72,15 @@ cd ../client && npm ci
 npm run dev                   # http://localhost:5173 (talks to the API on :5000)
 ```
 
-`client/.env.production` holds `VITE_API_URL`, the address of the deployed API. `vercel.json` and `client/vercel.json`
+`mobile/.env.production` holds `VITE_API_URL`, the address of the deployed API. `vercel.json` and `mobile/vercel.json`
 forward `/api` and `/uploads` to the same address.
 
 ## Checks
 
 ```bash
-cd server && npm test         # unit tests
-cd server && npm run check:bank   # reads every question in the banks; the card check must show 0 problems
-cd client && npm test
+cd backend && npm test         # unit tests
+cd backend && npm run check:bank   # reads every question in the banks; the card check must show 0 problems
+cd mobile && npm test
 ```
 
 **Sandbox** (`.claude/launch.json`: "sandbox-api" then "client"). This runs the real API against a throw-away
