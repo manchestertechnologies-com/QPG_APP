@@ -300,6 +300,18 @@ function repairBrokenLatexFraction(str) {
 }
 
 /**
+ * True when a match question's columns are written as one LaTeX table (\begin{array} or \begin{tabular}) and no line
+ * outside the maths starts with a column heading. Such a question must not be cut into columns: the maths renderer
+ * draws the whole table.
+ */
+function columnsInLatexTable(text) {
+    const s = String(text || '');
+    if (!/\\begin\{(?:array|tabular)\}/.test(s)) return false;
+    const outside = s.replace(/\$\$[\s\S]*?\$\$/g, ' ').replace(/\\\[[\s\S]*?\\\]/g, ' ').replace(/\$[^$]*\$/g, ' ');
+    return !/(?:^|\n)\s*(?:\*\*)?(?:Column|List)\s*[-:]?\s*(?:I|1|A)\b/i.test(outside);
+}
+
+/**
  * Robust Match the Following parser
  */
 function parseMatchFromText(q) {
@@ -317,6 +329,8 @@ function parseMatchFromText(q) {
         }
         return { introText: cleanQuestionText(q.questionText || q.question || ''), pairs };
     }
+    // columns written as one LaTeX table: keep the whole text, so the table is exported as maths and not cut into columns
+    if (columnsInLatexTable(q.questionText || q.question || '')) return { introText: cleanQuestionText(q.questionText || q.question || ''), pairs: [] };
     let txt = cleanQuestionText(q.questionText || q.question || '');
     if (!txt) return { introText: '', pairs: [] };
 

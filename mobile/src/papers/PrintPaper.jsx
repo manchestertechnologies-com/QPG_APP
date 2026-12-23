@@ -1,7 +1,7 @@
 // The printed paper. Layout settings on the left, the A4 paper on the right exactly as it prints. "Print / Save as PDF" uses
 // the browser's own print, so what you see is what comes out. The settings (columns, options per line, labels, pictures,
 // font, spacing, marks, watermark, ...) are saved with the paper, and the look is remembered for the next paper.
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import { Printer } from 'lucide-react';
 import MathRenderer from '../components/MathRenderer';
@@ -44,6 +44,29 @@ function optionColumns(options, twoColumnPage, choice) {
     if (longest <= short) return 4;
     if (longest <= medium) return 2;
     return 1;
+}
+
+/**
+ * Question text. A display formula wider than the column (a table written in LaTeX, say) is scaled down to fit, or it
+ * would be cut off at the column edge in a 2-column paper. Measured after layout and again once the fonts have loaded.
+ */
+function Stem({ v }) {
+    const ref = useRef(null);
+    useLayoutEffect(() => {
+        const fit = () => {
+            const box = ref.current;
+            if (!box) return;
+            box.querySelectorAll('.katex-display').forEach(el => {
+                el.style.zoom = '';
+                if (box.clientWidth > 0 && el.scrollWidth > box.clientWidth) el.style.zoom = String(Math.max(0.5, box.clientWidth / el.scrollWidth));
+            });
+        };
+        fit();
+        let live = true;
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (live) fit(); });
+        return () => { live = false; };
+    }, [v]);
+    return <div ref={ref} className="pq-stem"><T v={v} /></div>;
 }
 
 function T({ v, opt = false }) {
@@ -99,7 +122,7 @@ const PrintQuestion = memo(function PrintQuestion({ q, number, marks, ps, colWid
     );
     const main = (
         <>
-            {m.stem && <div className="pq-stem"><T v={m.stem} /></div>}
+            {m.stem && <Stem v={m.stem} />}
             {m.statements.length > 0 && (
                 <div className="pq-statements">
                     {m.statements.map((s, i) => (
@@ -107,7 +130,7 @@ const PrintQuestion = memo(function PrintQuestion({ q, number, marks, ps, colWid
                     ))}
                 </div>
             )}
-            {m.outro && <div className="pq-stem"><T v={m.outro} /></div>}
+            {m.outro && <Stem v={m.outro} />}
             {m.kind === 'assertion' && (
                 <div className="pq-statements">
                     <div className="pq-stmt"><b className="pq-stmt-l">Assertion (A):</b><span><T v={m.assertion} /></span></div>

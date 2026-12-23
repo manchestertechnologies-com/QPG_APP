@@ -246,6 +246,18 @@ function pairsFromLists(left, right) {
     return { pairs, titles: { left: leftTitle, right: rightTitle } };
 }
 
+/**
+ * True when a match question's columns are written as one LaTeX table (\begin{array} or \begin{tabular}) and no line
+ * outside the maths starts with a column heading. Such a question must not be cut into columns: the maths renderer
+ * draws the whole table.
+ */
+export function columnsInLatexTable(text) {
+    const s = String(text || '');
+    if (!/\\begin\{(?:array|tabular)\}/.test(s)) return false;
+    const outside = s.replace(/\$\$[\s\S]*?\$\$/g, ' ').replace(/\\\[[\s\S]*?\\\]/g, ' ').replace(/\$[^$]*\$/g, ' ');
+    return !/(?:^|\n)\s*(?:\*\*)?(?:Column|List)\s*[-:]?\s*(?:I|1|A)\b/i.test(outside);
+}
+
 /** Parse match the following from text when matchPairs array is empty */
 export function parseMatchFromText(q) {
     let rawText = q.questionText || q.question || '';
@@ -280,6 +292,9 @@ export function parseMatchFromText(q) {
             titles,
         };
     }
+
+    // columns written as one LaTeX table: keep the whole text (shown as an ordinary question, the table drawn by KaTeX)
+    if (columnsInLatexTable(rawText)) return { introText: cleanQuestionText(rawText), pairs: [] };
 
     let txt = cleanQuestionText(rawText);
     if (!txt) return { introText: '', pairs: [] };
