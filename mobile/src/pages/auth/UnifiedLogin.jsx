@@ -4,7 +4,7 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { Notice } from './authFields';
+import { Notice, fieldClass } from './authFields';
 import AuthShell from './AuthShell';
 import { SPRING } from '../../ui/motion';
 
@@ -41,34 +41,34 @@ const UnifiedLogin = () => {
         }
     };
 
-    const field = 'w-full rounded-2xl border border-slate-200 bg-white/80 py-3.5 pl-12 pr-4 text-sm font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-amber-500';
+    const field = fieldClass;
 
     return (
         <AuthShell>
-                        <h2 className="text-2xl font-extrabold text-[#1a0605]">Welcome back</h2>
-                        <p className="mt-1 text-sm text-slate-500 font-medium">Sign in to the question paper portal.</p>
+                        <h2 className="font-display text-[1.75rem] leading-tight text-[#0f1a33]">Welcome back</h2>
+                        <p className="mt-1.5 text-[15px] text-[#4a5470]">Sign in to make and print your question papers.</p>
 
                         {!error && <Notice kind="ok">{notice}</Notice>}
                         {error && (
                             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} role="alert"
-                                className="mt-6 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs font-bold text-red-700">
+                                className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#d7263d]/25 bg-[#fdf1f3] p-3.5 text-sm font-medium text-[#a3162a]">
                                 <AlertTriangle size={15} className="mt-px shrink-0" /><span>{error}</span>
                             </motion.div>
                         )}
 
                         <form onSubmit={onSubmit} className="mt-7 space-y-5">
                             <label className="block">
-                                <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#1a0605] mb-2">College ID / email</span>
+                                <span className="block text-sm font-semibold text-[#0f1a33] mb-1.5">Email</span>
                                 <span className="relative block">
-                                    <Mail size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <Mail size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6a7390] pointer-events-none" />
                                     <input type="email" required autoComplete="username" placeholder="name@example.com" value={formData.email}
                                         onChange={e => setFormData({ ...formData, email: e.target.value })} className={field} />
                                 </span>
                             </label>
                             <label className="block">
-                                <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#1a0605] mb-2">Password</span>
+                                <span className="block text-sm font-semibold text-[#0f1a33] mb-1.5">Password</span>
                                 <span className="relative block">
-                                    <Lock size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6a7390] pointer-events-none" />
                                     <input type={showPassword ? 'text' : 'password'} required autoComplete="current-password" placeholder="••••••••" value={formData.password}
                                         onChange={e => setFormData({ ...formData, password: e.target.value })} className={`${field} pr-12`} />
                                     <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}
@@ -79,21 +79,21 @@ const UnifiedLogin = () => {
                             </label>
 
                             <motion.button type="submit" disabled={isSubmitting} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} transition={SPRING.press}
-                                className="group w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#1a0605] to-[#5f1c19] py-4 text-sm font-extrabold uppercase tracking-widest text-amber-400 shadow-xl shadow-blue-950/25 disabled:opacity-70">
+                                className="group w-full flex items-center justify-center gap-2 rounded-xl bg-[#2639b5] hover:bg-[#1f2f8f] py-3.5 text-[15px] font-semibold text-white shadow-[0_14px_28px_-14px_rgba(38,57,181,0.9)] disabled:opacity-70">
                                 {isSubmitting ? (
-                                    <><span className="w-4 h-4 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" /><span>Signing in…</span></>
+                                    <><span className="w-4 h-4 rounded-full border-2 border-white/80 border-t-transparent animate-spin" /><span>Signing in…</span></>
                                 ) : (
                                     <><span>Sign in</span><ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" /></>
                                 )}
                             </motion.button>
                         </form>
 
-                        <div className="mt-5 flex items-center justify-between text-xs font-bold">
-                            <Link to="/forgot-password" className="text-slate-500 hover:text-[#5f1c19]">Forgot password?</Link>
-                            <Link to="/signup" className="text-[#5f1c19] hover:underline">New teacher? Create an account</Link>
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+                            <Link to="/forgot-password" className="text-[#4a5470] hover:text-[#2639b5]">Forgot password?</Link>
+                            <Link to="/signup" className="text-[#2639b5] hover:underline">New teacher? Create an account</Link>
                         </div>
 
-                        <p className="mt-6 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-400"><ShieldCheck size={13} /> Secure sign-in for faculty and administrators</p>
+                        <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-[#6a7390]"><ShieldCheck size={13} /> Your password is checked over an encrypted connection.</p>
         </AuthShell>
     );
 };

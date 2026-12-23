@@ -121,10 +121,26 @@ app.get('/api/health', async (req, res) => {
     } catch (err) {
         db = 'unreachable';
     }
+    // The shared question banks: "ok", "missing" (its DB_..._URL setting is not set) or "unreachable". No addresses are shown.
+    const banks = {};
+    try {
+        const { DB_CONFIGS, pools } = require('./config/subjectDatabases');
+        await Promise.all(Object.entries(DB_CONFIGS).map(async ([key, cfg]) => {
+            const entry = pools.get(key);
+            if (!entry) { banks[cfg.envVar] = 'missing'; return; }
+            try {
+                await Promise.race([entry.pool.query('SELECT 1'), new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))]);
+                banks[cfg.envVar] = 'ok';
+            } catch (e) { banks[cfg.envVar] = 'unreachable'; }
+        }));
+    } catch (e) { /* the banks module failed to load: reported as no banks */ }
+    const banksOk = Object.values(banks).filter(v => v === 'ok').length;
     res.status(db === 'ok' ? 200 : 503).json({
         institution: 'Manchester Technologies',
-        status: db === 'ok' ? 'ok' : 'degraded',
+        status: db === 'ok' && banksOk === Object.keys(banks).length && banksOk > 0 ? 'ok' : 'degraded',
         db,
+        banks,
+        email: require('./services/mailer').configured() ? 'set' : 'missing',
         uptime: Math.floor(process.uptime()),
         version: '2.0.0',
         timestamp: new Date().toISOString()

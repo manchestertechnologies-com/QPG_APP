@@ -22,8 +22,8 @@ export default function PageShell({ icon: Icon, title, subtitle, actions, tone =
                 <div className="flex items-center gap-3.5 min-w-0">
                     {Icon && <span className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${chip}`}><Icon size={20} /></span>}
                     <div className="min-w-0">
-                        <h2 className="font-display tracking-tight text-[#2a0f0e] !normal-case !text-[1.9rem] leading-tight">{title}</h2>
-                        {subtitle && <p className="mt-0.5 text-sm text-slate-500 font-medium">{subtitle}</p>}
+                        <h2 className="font-display text-[#0f1a33] !normal-case !text-[2rem] leading-[1.1]">{title}</h2>
+                        {subtitle && <p className="mt-1 text-[15px] text-[#4a5470]">{subtitle}</p>}
                     </div>
                 </div>
                 {actions && <div className="page-hero-actions flex items-center gap-2.5 flex-wrap">{actions}</div>}

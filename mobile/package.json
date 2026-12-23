@@ -15,6 +15,8 @@
     "test": "node --test tests/apiBase.test.mjs tests/singleSubject.test.mjs tests/pqrsGenerator.test.mjs tests/xlsxImport.test.mjs tests/optionLogic.test.mjs tests/marks.test.mjs tests/pagePacking.test.mjs tests/printSettings.test.mjs tests/solutionParts.test.mjs tests/pictureMarkers.test.mjs tests/optionLabels.test.mjs tests/paperFolders.test.mjs tests/legacyPaper.test.mjs tests/mixMath.test.mjs tests/repeatRule.test.mjs tests/paperSets.test.mjs tests/matchParsing.test.mjs tests/statementParsing.test.mjs tests/imageUrl.test.mjs tests/matchCodes.test.mjs tests/mathSvgAllowList.test.mjs tests/mathNormalize.test.mjs tests/matchCodeDetect.test.mjs tests/mathPipeline.test.mjs tests/questionProblems.test.mjs tests/cleanQuestionFrac.test.mjs tests/questionDisplay.test.mjs tests/questionTypesMatrix.test.mjs tests/mathWrap.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/figtree": "^5.3.1",
     "@tailwindcss/vite": "^4.2.4",
     "@tanstack/react-query": "^5.100.9",
     "axios": "^1.16.0",

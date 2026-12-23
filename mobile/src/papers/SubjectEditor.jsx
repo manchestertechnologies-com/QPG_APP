@@ -38,6 +38,7 @@ export default function SubjectEditor() {
     const [classLevel, setClassLevel] = useState('Both');
     const [meta, setMeta] = useState({ chapters: [], concepts: [] });
     const [metaLoading, setMetaLoading] = useState(false);
+    const [metaTry, setMetaTry] = useState(0); // "Try again" on the chapter list
     const [chapters, setChapters] = useState([]);
     const [concepts, setConcepts] = useState([]);
     const [typesOn, setTypesOn] = useState(false);
@@ -90,7 +91,7 @@ export default function SubjectEditor() {
             .then(r => setMeta({ chapters: r.data.chapters || [], concepts: r.data.concepts || [] }))
             .catch(() => setMeta({ chapters: [], concepts: [] }))
             .finally(() => setMetaLoading(false));
-    }, [exam, subjectName, classLevel]);
+    }, [exam, subjectName, classLevel, metaTry]);
 
     // leaving the tab or closing the window with unsaved work asks first
     useEffect(() => {
@@ -347,8 +348,14 @@ export default function SubjectEditor() {
                         </div>
                         <input value={chapterSearch} onChange={e => setChapterSearch(e.target.value)} placeholder="Find a chapter" className="mb-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-indigo-400" />
                         <div className={`mb-4 space-y-0.5 overflow-y-auto rounded-lg border border-slate-100 p-1 ${wide ? 'max-h-[26rem]' : 'max-h-56'}`}>
-                            {metaLoading && <p className="p-2 text-xs text-slate-400">Loading chapters…</p>}
-                            {!metaLoading && visibleChapters.length === 0 && <p className="p-2 text-xs text-slate-400">No chapters found.</p>}
+                            {metaLoading && [70, 52, 84, 60, 76].map(w => <div key={w} className="skeleton my-1.5 mx-2 h-4" style={{ width: `${w}%` }} />)}
+                            {!metaLoading && visibleChapters.length === 0 && (chapterSearch
+                                ? <p className="p-2 text-sm text-slate-500">No chapter matches "{chapterSearch}".</p>
+                                : <div className="p-3 text-sm text-slate-600">
+                                    <p className="font-semibold text-[#0f1a33]">The {subjectName} chapters could not be loaded.</p>
+                                    <p className="mt-1">The question bank did not answer. Try again; if it keeps happening, contact hello@manchestertechnologies.in.</p>
+                                    <button type="button" onClick={() => setMetaTry(n => n + 1)} className="mt-2 rounded-lg bg-[#2639b5] px-3 py-1.5 text-sm font-semibold text-white">Try again</button>
+                                </div>)}
                             {visibleChapters.map(c => (
                                 <label key={c} className={`flex cursor-pointer items-start gap-2 rounded-md px-2 py-1 text-sm ${chapters.includes(c) ? 'bg-indigo-50 text-indigo-800' : 'text-slate-700 hover:bg-slate-50'}`}>
                                     <input type="checkbox" checked={chapters.includes(c)} onChange={() => toggle(chapters, setChapters, c)} className="mt-0.5 accent-indigo-600" />

@@ -279,6 +279,28 @@ router.post('/plans/grant', [auth, checkRole(['admin'])], async (req, res) => {
     }
 });
 
+// ── email (sign-up and password codes) ──────────────────────────────────────
+//   GET  /api/admin/email/status   checks the SMTP login without sending
+//   POST /api/admin/email/test     { to }  sends a test email (default: the administrator's address)
+const mailer = require('../services/mailer');
+
+router.get('/email/status', [auth, checkRole(['admin'])], async (req, res) => {
+    res.json({ configured: mailer.configured(), ...(await mailer.verify()) });
+});
+
+router.post('/email/test', [auth, checkRole(['admin'])], async (req, res) => {
+    const to = String((req.body && req.body.to) || 'hello@manchestertechnologies.in').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return res.status(400).json({ msg: 'Enter a valid email address.' });
+    try {
+        await mailer.sendTest(to);
+        res.json({ msg: `Test email sent to ${to}. Check the inbox (and spam) in a minute.` });
+    } catch (e) {
+        console.error('[ADMIN] test email:', e.message);
+        const check = await mailer.verify();
+        res.status(502).json({ msg: check.ok ? `The email could not be sent: ${e.message}` : check.error });
+    }
+});
+
 router.post('/plans/subject', [auth, checkRole(['admin'])], async (req, res) => {
     try {
         const { userId } = req.body || {};

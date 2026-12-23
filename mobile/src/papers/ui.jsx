@@ -3,6 +3,7 @@ import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { OmrBubbles } from '../ui/OmrLoader';
 
 /** Where "home" is for the signed-in person (the paper list lives on their dashboard). */
 export function useHomePath() {
@@ -14,20 +15,20 @@ export function useHomePath() {
 export function TopBar({ back, backLabel = 'Back', title, subtitle, right }) {
     const navigate = useNavigate();
     return (
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
+        <header className="sticky top-0 z-30 border-b border-[#0f1a33]/10 bg-white/95 backdrop-blur print:hidden shadow-[0_10px_24px_-20px_rgba(15,26,51,0.4)]">
             <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
                 {back && (
                     <button
                         type="button"
                         onClick={() => (typeof back === 'function' ? back() : navigate(back))}
-                        className="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#0f1a33]/15 bg-white px-3 py-2 text-sm font-semibold text-[#0f1a33] hover:border-[#2639b5]/40 hover:text-[#2639b5]"
                     >
                         <ArrowLeft className="h-4 w-4" /> {backLabel}
                     </button>
                 )}
                 <div className="min-w-0 flex-1">
-                    <h1 className="truncate text-lg font-bold text-slate-900">{title}</h1>
-                    {subtitle && <p className="truncate text-xs text-slate-500">{subtitle}</p>}
+                    <h1 className="truncate font-display text-xl text-[#0f1a33]">{title}</h1>
+                    {subtitle && <p className="truncate text-sm text-[#4a5470]">{subtitle}</p>}
                 </div>
                 {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
             </div>
@@ -39,7 +40,7 @@ export function Btn({ children, onClick, kind = 'primary', disabled, busy, type 
     const look = {
         primary: 'bg-indigo-600 text-white hover:bg-indigo-700 border-indigo-600',
         green: 'bg-emerald-600 text-white hover:bg-emerald-700 border-emerald-600',
-        light: 'bg-white text-slate-700 hover:bg-slate-50 border-slate-200',
+        light: 'bg-white text-[#0f1a33] hover:border-[#2639b5]/40 hover:text-[#2639b5] border-[#0f1a33]/15',
         danger: 'bg-white text-rose-600 hover:bg-rose-50 border-rose-200',
     }[kind];
     return (
@@ -67,8 +68,8 @@ export function ProgressBar({ value, className = '' }) {
 
 export function Loading({ text = 'Loading…' }) {
     return (
-        <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
-            <Loader2 className="h-5 w-5 animate-spin" /> {text}
+        <div className="flex flex-col items-center justify-center gap-4 py-16 text-sm font-medium text-slate-500">
+            <OmrBubbles size={22} label={text} /> {text}
         </div>
     );
 }

@@ -276,7 +276,16 @@ async function markPaid(orderId, paymentId, userId = null) {
     }
 }
 
+/** Removes the newest unused code (its email could not be sent), so the teacher can ask again at once. */
+async function dropCode(email, purpose) {
+    await ensureTables();
+    await pool().query(
+        `DELETE FROM manchester_qpg.otps WHERE id = (SELECT id FROM manchester_qpg.otps WHERE email = $1 AND purpose = $2 AND used_at IS NULL ORDER BY created_at DESC LIMIT 1)`,
+        [email, purpose]);
+}
+
 module.exports = {
+    dropCode,
     PLAN_SCHEMA_SQL, SUBJECTS, settings, ensureTables, getAccess, useFreePaper, grantSubject, revokeSubject, setAllAccess, listAccounts,
     newCode, checkCode, createOrder, checkoutSignatureOk, webhookSignatureOk, markPaid,
 };

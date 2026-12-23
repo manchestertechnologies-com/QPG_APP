@@ -2,14 +2,14 @@ import { motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 /** Shared bits of the sign-in, sign-up and password pages. */
-export const fieldClass = 'w-full rounded-2xl border border-slate-200 bg-white/80 py-3.5 pl-12 pr-4 text-sm font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-amber-500';
+export const fieldClass = 'w-full rounded-xl border border-[#0f1a33]/15 bg-[#f8f9fe] py-3 pl-11 pr-4 text-[15px] font-medium text-[#0f1a33] placeholder:text-[#8a93ad] outline-none focus:bg-white focus:border-[#3f5ee8]';
 
 export function Field({ label, Icon, children }) {
     return (
         <label className="block">
-            <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#1a0605] mb-2">{label}</span>
+            <span className="block text-sm font-semibold text-[#0f1a33] mb-1.5">{label}</span>
             <span className="relative block">
-                {Icon && <Icon size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />}
+                {Icon && <Icon size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6a7390] pointer-events-none" />}
                 {children}
             </span>
         </label>
@@ -22,7 +22,7 @@ export function Notice({ kind = 'error', children }) {
     const Icon = good ? CheckCircle2 : AlertTriangle;
     return (
         <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} role={good ? 'status' : 'alert'}
-            className={`mt-6 flex items-start gap-2.5 rounded-2xl border p-3.5 text-xs font-bold ${good ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+            className={`mt-5 flex items-start gap-2.5 rounded-xl border p-3.5 text-sm font-medium ${good ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-[#d7263d]/25 bg-[#fdf1f3] text-[#a3162a]'}`}>
             <Icon size={15} className="mt-px shrink-0" /><span>{children}</span>
         </motion.div>
     );
@@ -31,8 +31,8 @@ export function Notice({ kind = 'error', children }) {
 export function SubmitButton({ busy, busyText, children }) {
     return (
         <button type="submit" disabled={busy}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#1a0605] to-[#5f1c19] py-4 text-sm font-extrabold uppercase tracking-widest text-amber-400 shadow-xl disabled:opacity-70">
-            {busy ? (<><span className="w-4 h-4 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" /><span>{busyText}</span></>) : children}
+            className="group w-full flex items-center justify-center gap-2 rounded-xl bg-[#2639b5] hover:bg-[#1f2f8f] py-3.5 text-[15px] font-semibold text-white shadow-[0_14px_28px_-14px_rgba(38,57,181,0.9)] disabled:opacity-70">
+            {busy ? (<><span className="w-4 h-4 rounded-full border-2 border-white/80 border-t-transparent animate-spin" /><span>{busyText}</span></>) : children}
         </button>
     );
 }

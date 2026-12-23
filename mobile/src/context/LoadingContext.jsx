@@ -1,4 +1,5 @@
 import { createContext, useState, useContext } from 'react';
+import { OmrBubbles } from '../ui/OmrLoader';
 
 const LoadingContext = createContext();
 
@@ -21,42 +22,12 @@ export const LoadingProvider = ({ children }) => {
 
     return (
         <LoadingContext.Provider value={{ showLoader, hideLoader, isLoading }}>
-            {/* Centered smooth 3-dot bouncing loader - centered on screen, does not persist once loaded */}
+            {/* a light veil with the OMR bubbles while a request runs; it never blocks clicks */}
             {isLoading && (
-                <div
-                    style={{
-                        position: 'fixed',
-                        inset: 0,
-                        zIndex: 99999,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        background: 'rgba(255, 255, 255, 0.45)',
-                        backdropFilter: 'blur(3px)',
-                        pointerEvents: 'none'
-                    }}
-                >
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            gap: '12px',
-                            background: '#ffffff',
-                            padding: '24px 36px',
-                            borderRadius: '24px',
-                            boxShadow: '0 12px 36px rgba(0, 31, 109, 0.18)',
-                            border: '2px solid rgba(99, 102, 241, 0.4)',
-                        }}
-                    >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#001f6d', animation: 'sap-bounce 0.6s infinite alternate' }} />
-                            <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#8b2c26', animation: 'sap-bounce 0.6s infinite alternate 0.2s' }} />
-                            <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#0284c7', animation: 'sap-bounce 0.6s infinite alternate 0.4s' }} />
-                        </div>
-                        <span style={{ fontSize: '12px', fontWeight: 800, color: '#001f6d', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                            Loading...
-                        </span>
+                <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-white/40 backdrop-blur-[2px] pointer-events-none">
+                    <div className="flex flex-col items-center gap-3 rounded-3xl border border-[#0f1a33]/10 bg-white px-9 py-6 shadow-[0_24px_48px_-24px_rgba(15,26,51,0.4)]">
+                        <OmrBubbles size={22} label="Working" />
+                        <span className="text-sm font-semibold text-[#0f1a33]">Working…</span>
                     </div>
                 </div>
             )}

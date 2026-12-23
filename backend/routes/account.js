@@ -52,7 +52,10 @@ async function sendCodeOrSay(res, email, purpose, name, extra = {}) {
     try { sent = await mailer.sendCode(email, made.code, purpose === 'reset' ? 'reset' : 'signup', name); } catch (e) {
         console.error('[ACCOUNT] code email failed:', e.message);
     }
-    if (!sent && !echoCode()) return res.status(503).json({ msg: 'We could not send the email just now. Please try again in a few minutes.' });
+    if (!sent && !echoCode()) {
+        await plans.dropCode(email, purpose).catch(() => {}); // the teacher may try again straight away
+        return res.status(503).json({ msg: 'We could not send the email just now. Please try again in a minute, or contact us at hello@manchestertechnologies.in.' });
+    }
     return res.json({ msg: `We sent a 6-digit code to ${email}. It works for 10 minutes.`, ...(echoCode() ? { devCode: made.code } : {}) });
 }
 

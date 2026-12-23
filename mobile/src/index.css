@@ -3,42 +3,44 @@
 @import "./ui/theme.css";
 
 @theme {
-  /* COLOUR THEME: deep maroon, near-black and gold, in the style the college chose */
-  --color-primary: #2a0f0e;         /* maroon-black ink */
-  --color-primary-hover: #170707;
+  /* COLOUR THEME: "exam hall" — royal ink on answer-sheet paper, marigold highlighter (see ui/theme.css) */
+  --color-primary: #0f1a33;         /* ink night */
+  --color-primary-hover: #070b17;
 
-  --color-secondary: #8b2c26;       /* maroon */
-  --color-secondary-hover: #74211d;
+  --color-secondary: #2639b5;       /* royal ink */
+  --color-secondary-hover: #1f2f8f;
 
-  --color-accent: #eee6e3;
-  --color-background: #faf7f5;      /* warm off-white */
+  --color-accent: #e6eaf8;
+  --color-background: #f6f8fd;      /* answer-sheet paper */
   --color-surface: #ffffff;
 
-  --color-navy: #2a0f0e;
-  --color-gold: #d4a537;
+  --color-navy: #0f1a33;
+  --color-gold: #ffc233;            /* marigold */
   --color-slate: #0f172a;
 
-  /* The indigo, violet and blue shades used across the screens are the maroon scale, so every button, highlight and
-     badge follows the theme without editing each screen. Gold highlights use the amber scale as before. */
-  --color-indigo-50: #fbf4f3;  --color-indigo-100: #f6e4e2; --color-indigo-200: #ecc6c2; --color-indigo-300: #dc9b95;
-  --color-indigo-400: #c46a62; --color-indigo-500: #a8443c; --color-indigo-600: #8b2c26; --color-indigo-700: #74211d;
-  --color-indigo-800: #5f1c19; --color-indigo-900: #4a1715; --color-indigo-950: #2a0b0a;
-  --color-violet-50: #fbf4f3;  --color-violet-100: #f6e4e2; --color-violet-200: #ecc6c2; --color-violet-300: #dc9b95;
-  --color-violet-400: #c46a62; --color-violet-500: #a8443c; --color-violet-600: #8b2c26; --color-violet-700: #74211d;
-  --color-violet-800: #5f1c19; --color-violet-900: #4a1715; --color-violet-950: #2a0b0a;
-  --color-blue-50: #fbf4f3;    --color-blue-100: #f6e4e2;   --color-blue-200: #ecc6c2;   --color-blue-300: #dc9b95;
-  --color-blue-400: #c46a62;   --color-blue-500: #a8443c;   --color-blue-600: #8b2c26;   --color-blue-700: #74211d;
-  --color-blue-800: #5f1c19;   --color-blue-900: #4a1715;   --color-blue-950: #2a0b0a;
+  /* The indigo, violet and blue shades used across the screens are the royal-ink scale, so every button, highlight and
+     badge follows the theme without editing each screen. */
+  --color-indigo-50: #eef1fd;  --color-indigo-100: #dce2fb; --color-indigo-200: #b9c4f6; --color-indigo-300: #8c9eef;
+  --color-indigo-400: #6680f0; --color-indigo-500: #3f5ee8; --color-indigo-600: #2f4bd6; --color-indigo-700: #2639b5;
+  --color-indigo-800: #1f2f8f; --color-indigo-900: #1a2870; --color-indigo-950: #0f1a33;
+  --color-violet-50: #eef1fd;  --color-violet-100: #dce2fb; --color-violet-200: #b9c4f6; --color-violet-300: #8c9eef;
+  --color-violet-400: #6680f0; --color-violet-500: #3f5ee8; --color-violet-600: #2f4bd6; --color-violet-700: #2639b5;
+  --color-violet-800: #1f2f8f; --color-violet-900: #1a2870; --color-violet-950: #0f1a33;
+  --color-blue-50: #eef1fd;    --color-blue-100: #dce2fb;   --color-blue-200: #b9c4f6;   --color-blue-300: #8c9eef;
+  --color-blue-400: #6680f0;   --color-blue-500: #3f5ee8;   --color-blue-600: #2f4bd6;   --color-blue-700: #2639b5;
+  --color-blue-800: #1f2f8f;   --color-blue-900: #1a2870;   --color-blue-950: #0f1a33;
 
-  /* UNIVERSAL TYPOGRAPHY: Times New Roman on every screen, as on the printed papers */
-  --font-sans: "Times New Roman", Times, serif;
+  /* TYPOGRAPHY: Figtree for the interface, Bricolage Grotesque for headings (ui/theme.css). Question papers keep
+     Times New Roman (.a4-print-document). */
+  --font-sans: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
 }
 
 
 body {
   font-family: var(--font-sans);
   background-color: var(--color-background);
-  color: #1e293b; /* Slate 800 - Professional dark gray text */
+  color: #1b2440;
   margin: 0;
   padding: 0;
 }
@@ -150,7 +152,7 @@ body {
 }
 
 
-@keyframes sap-bounce {
+@keyframes dot-bounce {
   0% { transform: translateY(0); opacity: 0.5; }
   100% { transform: translateY(-8px); opacity: 1; }
 }

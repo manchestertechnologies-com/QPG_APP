@@ -51,7 +51,7 @@ export default function AdminPlans() {
         <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-[#1a0605]">Teachers &amp; plans</h1>
+                    <h1 className="text-2xl font-extrabold text-[#0b1324]">Teachers &amp; plans</h1>
                     <p className="mt-1 text-sm text-slate-500">
                         ₹{data?.settings?.priceInr} per subject for {data?.settings?.days} days · {data?.settings?.freePapers} free paper ·
                         {data?.settings?.paymentsReady ? ' Razorpay is set up' : ' Razorpay keys are not set (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)'}
@@ -100,7 +100,7 @@ export default function AdminPlans() {
                                                 {[1, 3, 6, 12].map(m => <option key={m} value={m}>{m} month{m > 1 ? 's' : ''}</option>)}
                                                 {c.subject === 'ALL' && <option value={0}>No end date</option>}
                                             </select>
-                                            <button type="button" disabled={busy === a.id} onClick={() => act('grant', a)} className="rounded-lg bg-[#5f1c19] px-3 py-1.5 text-xs font-extrabold text-amber-300 disabled:opacity-60">Give</button>
+                                            <button type="button" disabled={busy === a.id} onClick={() => act('grant', a)} className="rounded-lg bg-[#2639b5] px-3 py-1.5 text-xs font-extrabold text-amber-300 disabled:opacity-60">Give</button>
                                             <button type="button" disabled={busy === a.id || c.subject === 'ALL' || c.subject === defaultChoice(a).subject && !!a.accountSubject} onClick={() => act('subject', a)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40">Change subject</button>
                                             <button type="button" disabled={busy === a.id} onClick={() => act('revoke', a)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-60">End now</button>
                                         </div>
@@ -114,7 +114,7 @@ export default function AdminPlans() {
             </div>
 
             <section>
-                <h2 className="text-lg font-extrabold text-[#1a0605]">Payments received <span className="text-sm font-semibold text-slate-500">· ₹{total.toLocaleString('en-IN')} in the last {data?.payments?.length || 0}</span></h2>
+                <h2 className="text-lg font-extrabold text-[#0b1324]">Payments received <span className="text-sm font-semibold text-slate-500">· ₹{total.toLocaleString('en-IN')} in the last {data?.payments?.length || 0}</span></h2>
                 <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
                     <table className="w-full text-sm">
                         <thead className="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-slate-500">

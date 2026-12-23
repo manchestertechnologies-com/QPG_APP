@@ -46,8 +46,8 @@ export default function ForgotPassword() {
 
     return (
         <AuthShell>
-            <h2 className="text-2xl font-extrabold text-[#1a0605]">Forgot password</h2>
-            <p className="mt-1 text-sm text-slate-500 font-medium">We email you a code to set a new password.</p>
+            <h2 className="font-display text-[1.75rem] leading-tight text-[#0f1a33]">Forgot password</h2>
+            <p className="mt-1.5 text-[15px] text-[#4a5470]">We email you a code to set a new password.</p>
             <Notice>{error}</Notice>
             <Notice kind="ok">{info}</Notice>
 
@@ -70,11 +70,11 @@ export default function ForgotPassword() {
                         <input type="password" required minLength={8} autoComplete="new-password" placeholder="The same password" value={form.confirm} onChange={set('confirm')} className={fieldClass} />
                     </Field>
                     <SubmitButton busy={busy} busyText="Saving…"><span>Set new password</span><ArrowRight size={17} /></SubmitButton>
-                    <button type="button" onClick={() => sendCode()} disabled={busy} className="w-full text-xs font-bold text-[#5f1c19] hover:underline disabled:opacity-60">Send the code again</button>
+                    <button type="button" onClick={() => sendCode()} disabled={busy} className="w-full text-sm font-semibold text-[#2639b5] hover:underline disabled:opacity-60">Send the code again</button>
                 </form>
             )}
 
-            <p className="mt-6 text-center text-xs font-bold text-slate-500"><Link to="/" className="text-[#5f1c19] hover:underline">Back to sign in</Link></p>
+            <p className="mt-6 text-center text-sm font-medium text-[#4a5470]"><Link to="/" className="text-[#2639b5] hover:underline">Back to sign in</Link></p>
         </AuthShell>
     );
 }

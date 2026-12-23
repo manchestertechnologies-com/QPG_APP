@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Settings2, Wrench, Power, Activity, Database, Clock, RefreshCw, ShieldCheck, AlertTriangle, History } from 'lucide-react';
+import { Settings2, Wrench, Power, Activity, Database, Clock, RefreshCw, ShieldCheck, AlertTriangle, History, Mail, Send } from 'lucide-react';
 import { REPEAT_CHOICES } from '../../papers/repeatRule';
 import { forgetRepeatRule } from '../../papers/repeatRuleApi';
 import api from '../../api';
@@ -43,7 +43,7 @@ function QuestionRepeatCard() {
             <div className="flex items-center gap-3">
                 <span className="w-11 h-11 rounded-xl flex items-center justify-center bg-indigo-100 text-indigo-700"><History size={20} /></span>
                 <div>
-                    <h3 className="text-lg font-bold text-[#2a0f0e]">Using a question again</h3>
+                    <h3 className="text-lg font-bold text-[#0f1a33]">Using a question again</h3>
                     <p className="text-sm text-slate-600">How long after a question appears in a paper it may be used in another paper. For every teacher, every chapter, concept and sub-concept.</p>
                 </div>
                 <span className="ml-auto text-xs font-semibold text-slate-400">{saved}</span>
@@ -59,6 +59,51 @@ function QuestionRepeatCard() {
             {err && <p role="alert" className="text-sm font-semibold text-red-700">{err}</p>}
             <p className="text-xs text-slate-500">Auto-fill leaves out questions the rule holds back, and “Pick by hand” shows them with the date they are free again. A paper never holds back its own questions. Every question used before carries a mark: tap it to see in which paper and when.</p>
         </motion.section>
+    );
+}
+
+/** Email for the sign-up and password codes: checks the mail server login and sends a test email. */
+function EmailCard() {
+    const [status, setStatus] = useState(null);
+    const [to, setTo] = useState('hello@manchestertechnologies.in');
+    const [busy, setBusy] = useState(false);
+    const [result, setResult] = useState(null);
+
+    const check = useCallback(async () => {
+        setStatus(null);
+        try { setStatus((await api.get('/api/admin/email/status')).data); }
+        catch (e) { setStatus({ ok: false, error: e.response?.data?.msg || 'Could not check the email settings.' }); }
+    }, []);
+    useEffect(() => { check(); }, [check]);
+
+    const send = async (e) => {
+        e.preventDefault();
+        setBusy(true); setResult(null);
+        try { setResult({ ok: true, text: (await api.post('/api/admin/email/test', { to })).data.msg }); }
+        catch (err) { setResult({ ok: false, text: err.response?.data?.msg || 'The test email could not be sent.' }); }
+        finally { setBusy(false); }
+    };
+
+    return (
+        <section className="surface p-6">
+            <div className="flex items-center justify-between gap-3">
+                <h3 className="text-base font-bold text-[#0f1a33] flex items-center gap-2"><Mail size={17} className="text-[#2639b5]" /> Email for sign-up codes</h3>
+                <button type="button" onClick={check} aria-label="Check again" className="w-9 h-9 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"><RefreshCw size={16} /></button>
+            </div>
+            <p className={`mt-2 text-sm font-semibold ${!status ? 'text-slate-500' : status.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+                {!status ? 'Checking the mail server…' : status.ok ? 'Working: teachers receive their codes.' : status.error}
+            </p>
+            <form onSubmit={send} className="mt-4 flex flex-col sm:flex-row gap-2.5">
+                <label className="flex-1">
+                    <span className="sr-only">Send a test email to</span>
+                    <input type="email" required value={to} onChange={e => setTo(e.target.value)} className="w-full border border-slate-200 px-3.5 py-2.5 text-sm" />
+                </label>
+                <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2639b5] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+                    <Send size={15} /> {busy ? 'Sending…' : 'Send a test email'}
+                </button>
+            </form>
+            {result && <p role="status" className={`mt-3 text-sm font-medium ${result.ok ? 'text-emerald-700' : 'text-red-700'}`}>{result.text}</p>}
+        </section>
     );
 }
 
@@ -114,7 +159,7 @@ export default function SystemSettings() {
                         <div className="flex items-center gap-3">
                             <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${on ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>{on ? <Wrench size={20} /> : <Power size={20} />}</span>
                             <div>
-                                <h3 className="text-lg font-bold text-[#2a0f0e]">Maintenance mode</h3>
+                                <h3 className="text-lg font-bold text-[#0f1a33]">Maintenance mode</h3>
                                 <p className="text-sm text-slate-600">Show an “updates going on” screen while you update the site.</p>
                             </div>
                         </div>
@@ -155,28 +200,39 @@ export default function SystemSettings() {
                     </div>
 
                     <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1.5">
-                        <p className="font-bold text-[#2a0f0e] flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-600" /> What people see</p>
+                        <p className="font-bold text-[#0f1a33] flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-600" /> What people see</p>
                         <p>• <strong>You (admin)</strong> keep full access, so you can keep working and switch it off.</p>
                         <p>• <strong>Teachers and visitors</strong> see the “updates going on” screen. It checks by itself and reopens the site the moment you turn maintenance off.</p>
-                        <p>• <strong>Students already inside an exam</strong> can keep saving and can still submit. Nobody loses an exam.</p>
+                        <p>• <strong>Teachers in the middle of a paper</strong> keep what they already saved; they can carry on once maintenance is off.</p>
                     </div>
                 </motion.section>
 
                 <motion.aside initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING.soft, delay: 0.05 }} className="surface p-6">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-base font-bold text-[#2a0f0e] flex items-center gap-2"><Activity size={17} className="text-amber-600" /> System health</h3>
+                        <h3 className="text-base font-bold text-[#0f1a33] flex items-center gap-2"><Activity size={17} className="text-amber-600" /> System health</h3>
                         <button type="button" onClick={load} aria-label="Refresh" className="w-9 h-9 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"><RefreshCw size={16} /></button>
                     </div>
                     {!health ? <p className="text-sm text-slate-500">Checking…</p> : (
                         <ul className="divide-y divide-slate-100 text-sm">
                             <li className="flex items-center justify-between py-3"><span className="flex items-center gap-2 text-slate-600"><Activity size={15} /> Server</span><span className={`font-bold ${health.status === 'ok' ? 'text-emerald-700' : 'text-red-700'}`}>{health.status === 'ok' ? 'Running' : 'Not healthy'}</span></li>
                             <li className="flex items-center justify-between py-3"><span className="flex items-center gap-2 text-slate-600"><Database size={15} /> Database</span><span className={`font-bold ${health.db === 'ok' ? 'text-emerald-700' : 'text-red-700'}`}>{health.db === 'ok' ? 'Connected' : 'Unreachable'}</span></li>
+                            {health.banks && (() => {
+                                const all = Object.entries(health.banks);
+                                const bad = all.filter(([, v]) => v !== 'ok');
+                                return (
+                                    <li className="py-3">
+                                        <div className="flex items-center justify-between"><span className="flex items-center gap-2 text-slate-600"><Database size={15} /> Question banks</span><span className={`font-bold ${bad.length ? 'text-red-700' : 'text-emerald-700'}`}>{all.length - bad.length} of {all.length} connected</span></div>
+                                        {bad.length > 0 && <p className="mt-1.5 text-xs text-red-700">{bad.map(([k, v]) => `${k} ${v === 'missing' ? 'is not set' : 'cannot connect'}`).join(' · ')}. Set them in Render → Environment.</p>}
+                                    </li>
+                                );
+                            })()}
                             <li className="flex items-center justify-between py-3"><span className="flex items-center gap-2 text-slate-600"><Clock size={15} /> Up for</span><span className="font-bold text-slate-800">{Number.isFinite(health.uptime) ? fmtUptime(health.uptime) : '—'}</span></li>
                             <li className="flex items-center justify-between py-3"><span className="text-slate-600">Version</span><span className="font-bold text-slate-800">{health.version || '—'}</span></li>
                         </ul>
                     )}
                 </motion.aside>
             </div>
+            <div className="mt-6"><EmailCard /></div>
             <div className="mt-6"><QuestionRepeatCard /></div>
         </PageShell>
     );

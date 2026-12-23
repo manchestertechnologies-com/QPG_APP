@@ -57,8 +57,8 @@ export default function SignUp() {
 
     return (
         <AuthShell>
-            <h2 className="text-2xl font-extrabold text-[#1a0605]">Create your account</h2>
-            <p className="mt-1 text-sm text-slate-500 font-medium">
+            <h2 className="font-display text-[1.75rem] leading-tight text-[#0f1a33]">Create your account</h2>
+            <p className="mt-1.5 text-[15px] text-[#4a5470]">
                 {step === 'details' ? 'For teachers. Your first question paper is free.' : `Enter the code we emailed to ${form.email}.`}
             </p>
             <Notice>{error}</Notice>
@@ -76,11 +76,11 @@ export default function SignUp() {
                         <input type="tel" required inputMode="tel" autoComplete="tel" placeholder="10-digit mobile" pattern="[+0-9 ]{10,15}" value={form.phone} onChange={set('phone')} className={fieldClass} />
                     </Field>
                     <div>
-                        <span className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-[#1a0605]">Your subject</span>
+                        <span className="mb-1.5 block text-sm font-semibold text-[#0f1a33]">Your subject</span>
                         <div className="grid grid-cols-2 gap-2">
                             {SUBJECTS.map(s => (
                                 <button type="button" key={s} onClick={() => setForm(f => ({ ...f, subject: s }))} aria-pressed={form.subject === s}
-                                    className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold transition ${form.subject === s ? 'border-[#5f1c19] bg-[#5f1c19] text-amber-300' : 'border-slate-200 bg-white text-slate-700 hover:border-[#5f1c19]/50'}`}>
+                                    className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-bold transition ${form.subject === s ? 'border-[#2639b5] bg-[#2639b5] text-white shadow-[0_8px_18px_-10px_rgba(38,57,181,0.9)]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#2639b5]/50'}`}>
                                     {form.subject === s && <Check size={15} />}{s}
                                 </button>
                             ))}
@@ -101,14 +101,14 @@ export default function SignUp() {
                         <input type="password" required minLength={8} autoComplete="new-password" placeholder="The same password" value={form.confirm} onChange={set('confirm')} className={fieldClass} />
                     </Field>
                     <SubmitButton busy={busy} busyText="Creating account…"><span>Create account</span><ArrowRight size={17} /></SubmitButton>
-                    <div className="flex items-center justify-between text-xs font-bold">
-                        <button type="button" onClick={() => { setStep('details'); setInfo(''); setError(''); }} className="text-slate-500 hover:text-[#5f1c19]">Change email</button>
-                        <button type="button" onClick={() => sendCode()} disabled={busy} className="text-[#5f1c19] hover:underline disabled:opacity-60">Send the code again</button>
+                    <div className="flex items-center justify-between text-sm font-semibold">
+                        <button type="button" onClick={() => { setStep('details'); setInfo(''); setError(''); }} className="text-slate-500 hover:text-[#2639b5]">Change email</button>
+                        <button type="button" onClick={() => sendCode()} disabled={busy} className="text-[#2639b5] hover:underline disabled:opacity-60">Send the code again</button>
                     </div>
                 </form>
             )}
 
-            <p className="mt-6 text-center text-xs font-bold text-slate-500">Already have an account? <Link to="/" className="text-[#5f1c19] hover:underline">Sign in</Link></p>
+            <p className="mt-6 text-center text-sm font-medium text-[#4a5470]">Already have an account? <Link to="/" className="text-[#2639b5] hover:underline">Sign in</Link></p>
         </AuthShell>
     );
 }
