@@ -5,41 +5,27 @@
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f1a33" />
+    <meta name="theme-color" content="#1e5741" />
     <title>Manchester Technologies | Question Paper Generator</title>
   </head>
   <body>
     <div id="root" class="app-surface">
-      <!-- shown until the app starts: the OMR bubbles filling in (the same loader as ui/OmrLoader.jsx) -->
+      <!-- shown until the app starts: logo, name and a turning ring (the same loader as ui/OmrLoader.jsx) -->
       <div class="boot">
-        <span class="boot-margin"></span>
-        <div class="boot-inner">
-          <span class="boot-logo"><img src="/logo.png" alt="" /></span>
-          <p class="boot-name">Manchester Technologies</p>
-          <p class="boot-sub">Question paper generator</p>
-          <span class="boot-omr" role="status" aria-label="Loading"><i style="--i:0">A</i><i style="--i:1">B</i><i style="--i:2">C</i><i style="--i:3">D</i></span>
-          <p class="boot-text">Opening your workspace…</p>
-        </div>
+        <img class="boot-logo" src="/logo.png" alt="" />
+        <p class="boot-name">Manchester Technologies</p>
+        <p class="boot-sub">Question paper generator</p>
+        <span class="boot-ring" role="status" aria-label="Loading"></span>
       </div>
       <style>
-        .boot { min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 24px;
-          background: #0f1a33 repeating-linear-gradient(180deg, transparent 0 35px, rgba(255,255,255,0.045) 35px 36px); color: #fff;
-          font-family: system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
-        .boot-margin { position: absolute; top: 0; bottom: 0; left: 12%; width: 1px; background: rgba(215, 38, 61, 0.5); }
-        .boot-inner { position: relative; display: flex; flex-direction: column; align-items: center; }
-        .boot-logo { width: 64px; height: 64px; border-radius: 16px; background: #fff; padding: 6px; box-sizing: border-box; box-shadow: 0 20px 40px -16px rgba(0,0,0,.6); }
-        .boot-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
-        .boot-name { margin: 20px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-        .boot-sub { margin: 4px 0 0; font-size: 14px; color: rgba(255,255,255,.6); }
-        .boot-omr { display: inline-flex; gap: 14px; margin-top: 36px; }
-        .boot-omr i { position: relative; width: 30px; height: 30px; border-radius: 50%; border: 1.75px solid rgba(255,255,255,.75); display: grid; place-items: center;
-          font: 600 12px/1 system-ui, sans-serif; font-style: normal; color: rgba(255,255,255,.85); }
-        .boot-omr i::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd56b, #ffb300 70%);
-          transform: scale(0); opacity: 0; animation: boot-fill 2.6s cubic-bezier(.3,.7,.2,1) infinite; animation-delay: calc(var(--i) * .32s); }
-        .boot-text { margin: 20px 0 0; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.75); }
-        @keyframes boot-fill { 0% { transform: scale(0) rotate(-20deg); opacity: 0 } 10% { transform: scale(1.12); opacity: 1 } 16% { transform: scale(1); opacity: 1 }
-          62% { transform: scale(1); opacity: 1 } 74% { transform: scale(.6); opacity: 0 } 100% { transform: scale(.6); opacity: 0 } }
-        @media (prefers-reduced-motion: reduce) { .boot-omr i::after { animation: none } .boot-omr i:nth-child(2)::after { transform: none; opacity: 1 } }
+        .boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+          background: #f7f7f5; color: #1c2421; font-family: Georgia, "Times New Roman", serif; text-align: center; }
+        .boot-logo { width: 56px; height: 56px; object-fit: contain; border-radius: 6px; border: 1px solid #e2e5e1; background: #fff; padding: 4px; box-sizing: border-box; }
+        .boot-name { margin: 16px 0 0; font-size: 22px; font-weight: 600; }
+        .boot-sub { margin: 2px 0 0; font: 14px system-ui, sans-serif; color: #56605b; }
+        .boot-ring { margin-top: 32px; width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #d9ebe1; border-top-color: #1e5741; animation: boot-turn .8s linear infinite; }
+        @keyframes boot-turn { to { transform: rotate(360deg) } }
+        @media (prefers-reduced-motion: reduce) { .boot-ring { animation-duration: 2.4s } }
       </style>
     </div>
     <script type="module" src="/src/main.jsx"></script>

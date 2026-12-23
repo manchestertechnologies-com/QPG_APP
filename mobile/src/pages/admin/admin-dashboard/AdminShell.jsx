@@ -69,29 +69,29 @@ function SidebarBody({ onNavigate, onClose, cfg, collapsed = false, onToggle, on
     const slim = collapsed && !onClose; // the drawer is always full width
 
     return (
-        <div className="h-full flex flex-col text-white bg-[#0f1a33]" style={{ backgroundImage: 'repeating-linear-gradient(180deg, transparent 0 35px, rgba(255,255,255,0.03) 35px 36px)' }}>
+        <div className="h-full flex flex-col text-[#1c2421] bg-white border-r border-[#e2e5e1]">
             {/* brand + collapse */}
             <div className={`flex items-center ${slim ? 'flex-col gap-3 px-2 pt-4 pb-2' : 'justify-between gap-2 px-4 pt-4 pb-2'}`}>
                 <button type="button" onClick={() => onNavigate(cfg.home)} className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer" aria-label="Home">
-                    <span className="w-9 h-9 shrink-0 rounded-[10px] bg-white p-[3px]"><img src="/logo.png" alt="" className="w-full h-full object-contain rounded-lg" /></span>
+                    <span className="w-9 h-9 shrink-0 rounded-md border border-[#e2e5e1] bg-white p-[3px]"><img src="/logo.png" alt="" className="w-full h-full object-contain rounded-lg" /></span>
                     {!slim && (
                         <span className="min-w-0 leading-tight">
-                            <span className="block text-[13px] font-bold truncate">Manchester Technologies</span>
-                            <span className="block text-[11px] text-white/45 truncate">{cfg.portal}</span>
+                            <span className="block font-display text-[14px] font-semibold truncate">Manchester Technologies</span>
+                            <span className="block text-[12px] text-[#56605b] truncate">{cfg.portal}</span>
                         </span>
                     )}
                 </button>
                 {onClose ? (
-                    <button type="button" onClick={onClose} aria-label="Close menu" className="w-8 h-8 rounded-lg text-white/60 hover:bg-white/10 flex items-center justify-center cursor-pointer"><X size={16} /></button>
+                    <button type="button" onClick={onClose} aria-label="Close menu" className="w-8 h-8 rounded-md text-[#56605b] hover:bg-[#f1f3f0] flex items-center justify-center cursor-pointer"><X size={16} /></button>
                 ) : null}
             </div>
 
             {/* search */}
             <div className={slim ? 'px-2 pb-2' : 'px-3 pb-2'}>
                 <button type="button" onClick={onSearch} title="Search or jump to (Ctrl K)"
-                    className={`w-full h-9 flex items-center ${slim ? 'justify-center' : 'gap-2 px-2.5'} rounded-lg bg-white/[0.06] hover:bg-white/10 text-white/50 hover:text-white cursor-pointer transition-colors`}>
+                    className={`w-full h-9 flex items-center ${slim ? 'justify-center' : 'gap-2 px-2.5'} rounded-md border border-[#e2e5e1] bg-[#fafaf8] hover:border-[#cfd5d0] text-[#56605b] cursor-pointer transition-colors`}>
                     <Search size={15} className="shrink-0" />
-                    {!slim && (<><span className="text-[13px] flex-1 text-left">Search</span><kbd className="rounded border border-white/15 px-1.5 text-[10px] font-semibold text-white/50">Ctrl K</kbd></>)}
+                    {!slim && (<><span className="text-[13px] flex-1 text-left">Search</span><kbd className="rounded border border-[#e2e5e1] bg-white px-1.5 text-[10px] font-semibold text-[#56605b]">Ctrl K</kbd></>)}
                 </button>
             </div>
 
@@ -101,19 +101,19 @@ function SidebarBody({ onNavigate, onClose, cfg, collapsed = false, onToggle, on
                     {cfg.nav.map((group, gi) => (
                         <div key={group.group} className={gi === 0 ? 'mt-1' : 'mt-5'}>
                             {slim
-                                ? (gi > 0 && <div className="mx-auto mb-2 h-px w-6 bg-white/10" />)
-                                : <p className="px-2.5 mb-1 text-xs font-medium text-white/50">{group.group}</p>}
+                                ? (gi > 0 && <div className="mx-auto mb-2 h-px w-6 bg-[#e2e5e1]" />)
+                                : <p className="px-2.5 mb-1 text-[12px] font-semibold text-[#56605b]">{group.group}</p>}
                             <ul className="space-y-0.5">
                                 {group.items.map(({ title, path, Icon, desc }) => {
                                     const active = isActivePath(location.pathname, path, cfg.home);
                                     return (
                                         <li key={path}>
                                             <button type="button" onClick={() => onNavigate(path)} aria-current={active ? 'page' : undefined} title={slim ? title : desc}
-                                                className={`relative w-full h-9 flex items-center ${slim ? 'justify-center' : 'gap-3 px-2.5'} rounded-lg text-left cursor-pointer transition-colors ${active ? 'text-white' : 'text-white/70 hover:text-white hover:bg-white/[0.07]'}`}>
-                                                {active && <motion.span layoutId={`${cfg.id}-nav-pill`} transition={SPRING.soft} className="absolute inset-0 rounded-lg bg-[#2639b5] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_8px_18px_-10px_rgba(38,57,181,0.9)]" />}
-                                                {active && !slim && <motion.span layoutId={`${cfg.id}-nav-bar`} transition={SPRING.soft} className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#ffc233]" />}
-                                                <Icon size={17} strokeWidth={2} className={`relative shrink-0 ${active ? 'text-[#ffc233]' : ''}`} />
-                                                {!slim && <span className="relative text-[13.5px] font-medium truncate">{title}</span>}
+                                                className={`relative w-full h-9 flex items-center ${slim ? 'justify-center' : 'gap-3 px-2.5'} rounded-md text-left cursor-pointer transition-colors ${active ? 'text-[#1e5741] font-semibold' : 'text-[#3a433f] hover:bg-[#f1f3f0]'}`}>
+                                                {active && <motion.span layoutId={`${cfg.id}-nav-pill`} transition={SPRING.soft} className="absolute inset-0 rounded-md bg-[#eef5f1]" />}
+                                                {active && !slim && <motion.span layoutId={`${cfg.id}-nav-bar`} transition={SPRING.soft} className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#1e5741]" />}
+                                                <Icon size={17} strokeWidth={2} className={`relative shrink-0 ${active ? 'text-[#1e5741]' : 'text-[#6b746f]'}`} />
+                                                {!slim && <span className="relative text-[14.5px] truncate">{title}</span>}
                                             </button>
                                         </li>
                                     );
@@ -125,13 +125,13 @@ function SidebarBody({ onNavigate, onClose, cfg, collapsed = false, onToggle, on
 
                 {cfg.actions && cfg.actions.length > 0 && (
                     <div className="mt-5">
-                        {!slim && <p className="px-2.5 mb-1 text-xs font-medium text-white/50">Resources</p>}
+                        {!slim && <p className="px-2.5 mb-1 text-[12px] font-semibold text-[#56605b]">Resources</p>}
                         <ul className="space-y-0.5">
                             {cfg.actions.map(({ title, Icon, desc, run }) => (
                                 <li key={title}>
                                     <button type="button" title={slim ? title : desc} onClick={() => { run(); if (onClose) onClose(); }}
-                                        className={`w-full h-9 flex items-center ${slim ? 'justify-center' : 'gap-3 px-2.5'} rounded-lg text-left cursor-pointer text-white/60 hover:text-white hover:bg-white/[0.05]`}>
-                                        <Icon size={17} className="shrink-0" />{!slim && <span className="text-[13.5px] font-medium truncate">{title}</span>}
+                                        className={`w-full h-9 flex items-center ${slim ? 'justify-center' : 'gap-3 px-2.5'} rounded-md text-left cursor-pointer text-[#3a433f] hover:bg-[#f1f3f0]`}>
+                                        <Icon size={17} className="shrink-0 text-[#6b746f]" />{!slim && <span className="text-[14.5px] truncate">{title}</span>}
                                     </button>
                                 </li>
                             ))}
@@ -141,14 +141,14 @@ function SidebarBody({ onNavigate, onClose, cfg, collapsed = false, onToggle, on
             </nav>
 
             {/* user */}
-            <div className={`border-t border-white/[0.07] ${slim ? 'px-2 py-3 flex flex-col items-center gap-2' : 'px-3 py-3 flex items-center gap-2.5'}`}>
-                <span className="relative w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-[#ffd98a] to-[#f5a524] text-[#070b17] text-[11px] font-bold flex items-center justify-center">
+            <div className={`border-t border-[#e2e5e1] ${slim ? 'px-2 py-3 flex flex-col items-center gap-2' : 'px-3 py-3 flex items-center gap-2.5'}`}>
+                <span className="relative w-8 h-8 shrink-0 rounded-full bg-[#1e5741] text-white text-[11px] font-bold flex items-center justify-center">
                     {cfg.user.initials}
-                    <span className="absolute -bottom-px -right-px w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0f1a33]" aria-hidden="true" />
+                    <span className="absolute -bottom-px -right-px w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white" aria-hidden="true" />
                 </span>
-                {!slim && <span className="min-w-0 flex-1 leading-tight"><span className="block text-[13px] font-semibold truncate">{cfg.user.name}</span><span className="block text-[11px] text-white/40 truncate">{cfg.user.sub}</span></span>}
+                {!slim && <span className="min-w-0 flex-1 leading-tight"><span className="block text-[13px] font-semibold truncate">{cfg.user.name}</span><span className="block text-[12px] text-[#56605b] truncate">{cfg.user.sub}</span></span>}
                 <button type="button" onClick={() => { logout(); navigate('/'); }} aria-label="Sign out" title="Sign out"
-                    className="w-8 h-8 shrink-0 rounded-lg text-white/45 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer"><LogOut size={15} /></button>
+                    className="w-8 h-8 shrink-0 rounded-md text-[#6b746f] hover:text-[#1c2421] hover:bg-[#f1f3f0] flex items-center justify-center cursor-pointer"><LogOut size={15} /></button>
             </div>
         </div>
     );
@@ -214,11 +214,11 @@ export function PortalShell({ cfg, children }) {
     return (
         <div className="min-h-screen font-sans">
             {showSidebar && (
-                <motion.aside className="fixed top-0 bottom-0 left-0 z-30 no-print border-r border-white/[0.06]"
+                <motion.aside className="fixed top-0 bottom-0 left-0 z-30 no-print "
                     initial={false} animate={{ width: sidebarW }} transition={SPRING.soft}>
                     <SidebarBody onNavigate={go} cfg={cfg} collapsed={collapsed} onToggle={toggleCollapsed} onSearch={() => setPalette(true)} />
                     <button type="button" onClick={toggleCollapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={`${collapsed ? 'Expand' : 'Collapse'} sidebar ([)`}
-                        className="absolute -right-3 top-[22px] z-10 w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-[#0f1a33] shadow-sm flex items-center justify-center cursor-pointer">
+                        className="absolute -right-3 top-[22px] z-10 w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-[#1c2421] shadow-sm flex items-center justify-center cursor-pointer">
                         {collapsed ? <ChevronsRight size={13} /> : <ChevronsLeft size={13} />}
                     </button>
                 </motion.aside>
@@ -243,14 +243,14 @@ export function PortalShell({ cfg, children }) {
                         <motion.div role="dialog" aria-label="Keyboard shortcuts" onMouseDown={(e) => e.stopPropagation()} initial={{ y: 16, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 10, scale: 0.97, opacity: 0 }} transition={SPRING.island}
                             className="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200 p-6">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-extrabold text-[#0f1a33] flex items-center gap-2"><Keyboard size={19} className="text-indigo-500" /> Keyboard shortcuts</h3>
+                                <h3 className="text-lg font-extrabold text-[#1c2421] flex items-center gap-2"><Keyboard size={19} className="text-indigo-500" /> Keyboard shortcuts</h3>
                                 <button type="button" onClick={() => setHelp(false)} aria-label="Close" className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center cursor-pointer"><X size={16} /></button>
                             </div>
                             <ul className="divide-y divide-slate-100">
                                 {[['Ctrl / Cmd + K', 'Search or jump to any section'], ['?', 'Show this list'], ['[', 'Collapse or expand the sidebar'], ['Esc', 'Close menus and dialogs']].map(([k, d]) => (
                                     <li key={k} className="flex items-center justify-between gap-4 py-3 text-sm">
                                         <span className="text-slate-600 font-semibold">{d}</span>
-                                        <kbd className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-extrabold text-[#0f1a33] whitespace-nowrap">{k}</kbd>
+                                        <kbd className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-extrabold text-[#1c2421] whitespace-nowrap">{k}</kbd>
                                     </li>
                                 ))}
                             </ul>
@@ -265,14 +265,14 @@ export function PortalShell({ cfg, children }) {
                     <div className="px-4 sm:px-8 py-3 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <button type="button" onClick={() => setDrawer(true)} aria-label="Open menu"
-                                className={`w-10 h-10 shrink-0 rounded-xl bg-[#0f1a33] text-indigo-400 flex items-center justify-center cursor-pointer ${showSidebar ? 'hidden' : ''}`}><Menu size={19} /></button>
+                                className={`w-10 h-10 shrink-0 rounded-md border border-[#e2e5e1] bg-white text-[#1e5741] flex items-center justify-center cursor-pointer ${showSidebar ? 'hidden' : ''}`}><Menu size={19} /></button>
                             {!atHome && (
                                 <button type="button" onClick={() => navigate(cfg.home)} aria-label="Back to dashboard" title="Back to dashboard"
-                                    className="w-10 h-10 shrink-0 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#0f1a33] flex items-center justify-center cursor-pointer"><ChevronLeft size={18} /></button>
+                                    className="w-10 h-10 shrink-0 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#1c2421] flex items-center justify-center cursor-pointer"><ChevronLeft size={18} /></button>
                             )}
                             <div className="min-w-0">
                                 <p className="eyebrow">{cfg.portal}</p>
-                                <h1 className="font-display text-xl text-[#0f1a33] truncate">{cfg.titleFor(location.pathname)}</h1>
+                                <h1 className="font-display text-xl text-[#1c2421] truncate">{cfg.titleFor(location.pathname)}</h1>
                             </div>
                         </div>
                         {/* the top right is left empty: search, "New", shortcuts and the bell are not shown (the college asked

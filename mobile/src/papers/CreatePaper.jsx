@@ -17,7 +17,7 @@ function NoSubject() {
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
             <p className="font-bold">Choose your subject first</p>
             <p className="mt-1">Each account is for one subject. Choose yours on the My plan page.</p>
-            <Link to="/teacher/dashboard/plan" className="mt-3 inline-flex rounded-xl bg-[#2639b5] px-4 py-2.5 text-sm font-extrabold text-amber-300">Open My plan</Link>
+            <Link to="/teacher/dashboard/plan" className="mt-3 inline-flex rounded-xl bg-[#1e5741] px-4 py-2.5 text-sm font-extrabold text-amber-300">Open My plan</Link>
         </div>
     );
 }
@@ -31,7 +31,7 @@ function PickSubject({ onPick }) {
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {PLAN_SUBJECTS.map(s => (
                     <button key={s} type="button" onClick={() => onPick(s)}
-                        className="rounded-xl border-2 border-slate-200 bg-white py-3 text-sm font-bold text-slate-800 hover:border-[#2639b5] hover:text-[#2639b5]">{s}</button>
+                        className="rounded-xl border-2 border-slate-200 bg-white py-3 text-sm font-bold text-slate-800 hover:border-[#1e5741] hover:text-[#1e5741]">{s}</button>
                 ))}
             </div>
         </div>
@@ -55,7 +55,7 @@ export function ChooseKind() {
                 {ready && own === '' && <NoSubject />}
                 {ready && unlimited && !picked && <PickSubject onPick={s => setParams({ subject: s })} />}
                 {ready && own && <p className="mb-4 text-sm font-semibold text-slate-600">
-                    {picked ? <>Paper for <span className="text-slate-900">{own}</span> (your account has all subjects). <button type="button" onClick={() => setParams({})} className="font-bold text-[#2639b5] underline">Change subject</button></>
+                    {picked ? <>Paper for <span className="text-slate-900">{own}</span> (your account has all subjects). <button type="button" onClick={() => setParams({})} className="font-bold text-[#1e5741] underline">Change subject</button></>
                         : <>Your account is for <span className="text-slate-900">{own}</span>. Each paper follows the exam's pattern with {own} only.</>}
                 </p>}
                 {ready && own !== '' && !(unlimited && !picked) && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -281,7 +281,7 @@ export function NewPaperDetails() {
             <TopBar back="/papers/new" title={`New ${t.label} paper`} subtitle="Step 2 of 2 · Details" />
             <main className="mx-auto max-w-3xl px-4 py-6">
                 {err && <ErrorBox text={err} />}
-                {planNeeded && <Link to="/teacher/dashboard/plan" className="mt-3 inline-flex rounded-xl bg-[#2639b5] px-4 py-2.5 text-sm font-extrabold text-amber-300">Open My plan</Link>}
+                {planNeeded && <Link to="/teacher/dashboard/plan" className="mt-3 inline-flex rounded-xl bg-[#1e5741] px-4 py-2.5 text-sm font-extrabold text-amber-300">Open My plan</Link>}
                 <DetailsForm initial={initial} onSubmit={submit} submitLabel="Create paper" busy={busy} allowedSubjects={own ? subjectNamesFor(own) : ALL_SUBJECTS} />
             </main>
         </div>

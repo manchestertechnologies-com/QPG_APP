@@ -20,7 +20,7 @@ function ProgressRing({ pct = 0, size = 64, stroke = 6, dark = false }) {
     const r = (size - stroke) / 2;
     const c = 2 * Math.PI * r;
     const v = Math.max(0, Math.min(100, pct));
-    const colour = v >= 100 ? '#10b981' : '#3f5efb';
+    const colour = v >= 100 ? '#10b981' : '#2b7358';
     return (
         <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }} role="img" aria-label={`${v}% complete`}>
             <svg width={size} height={size} className="-rotate-90">
@@ -28,7 +28,7 @@ function ProgressRing({ pct = 0, size = 64, stroke = 6, dark = false }) {
                 <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={colour} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c}
                     initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - v / 100) }} transition={{ type: 'spring', stiffness: 90, damping: 22 }} />
             </svg>
-            <span className={`absolute text-[11px] font-extrabold ${dark ? 'text-white' : 'text-[#0f1a33]'}`}>{v}%</span>
+            <span className={`absolute text-[11px] font-extrabold ${dark ? 'text-white' : 'text-[#1c2421]'}`}>{v}%</span>
         </span>
     );
 }
@@ -74,7 +74,7 @@ const DashboardHome = ({ view = 'home' }) => {
             badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
             iconBg: 'bg-blue-600 text-white',
             borderAccent: 'border-blue-100 hover:border-blue-300',
-            headerBg: 'bg-gradient-to-r from-blue-50/80 via-indigo-50/30 to-white'
+            headerBg: 'bg-blue-50/60'
         },
         'Chemistry': {
             icon: '🧪',
@@ -82,7 +82,7 @@ const DashboardHome = ({ view = 'home' }) => {
             badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
             iconBg: 'bg-emerald-600 text-white',
             borderAccent: 'border-emerald-100 hover:border-emerald-300',
-            headerBg: 'bg-gradient-to-r from-emerald-50/80 via-teal-50/30 to-white'
+            headerBg: 'bg-emerald-50/60'
         },
         'Mathematics': {
             icon: '📐',
@@ -90,7 +90,7 @@ const DashboardHome = ({ view = 'home' }) => {
             badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
             iconBg: 'bg-indigo-600 text-white',
             borderAccent: 'border-indigo-100 hover:border-indigo-300',
-            headerBg: 'bg-gradient-to-r from-indigo-50/80 via-purple-50/30 to-white'
+            headerBg: 'bg-indigo-50/60'
         },
         'Biology': {
             icon: '🧬',
@@ -98,7 +98,7 @@ const DashboardHome = ({ view = 'home' }) => {
             badgeBg: 'bg-teal-50 text-teal-700 border-teal-200',
             iconBg: 'bg-teal-600 text-white',
             borderAccent: 'border-teal-100 hover:border-teal-300',
-            headerBg: 'bg-gradient-to-r from-teal-50/80 via-emerald-50/30 to-white'
+            headerBg: 'bg-teal-50/60'
         },
         'Botany': {
             icon: '🌿',
@@ -106,7 +106,7 @@ const DashboardHome = ({ view = 'home' }) => {
             badgeBg: 'bg-lime-50 text-lime-800 border-lime-200',
             iconBg: 'bg-lime-600 text-white',
             borderAccent: 'border-lime-100 hover:border-lime-300',
-            headerBg: 'bg-gradient-to-r from-lime-50/80 via-emerald-50/30 to-white'
+            headerBg: 'bg-lime-50/60'
         },
         'Zoology': {
             icon: '🦁',
@@ -114,7 +114,7 @@ const DashboardHome = ({ view = 'home' }) => {
             badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
             iconBg: 'bg-amber-600 text-white',
             borderAccent: 'border-amber-100 hover:border-indigo-300',
-            headerBg: 'bg-gradient-to-r from-amber-50/80 via-orange-50/30 to-white'
+            headerBg: 'bg-amber-50/60'
         }
     };
 
@@ -519,12 +519,12 @@ const DashboardHome = ({ view = 'home' }) => {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
                     <p className="text-xs font-semibold text-slate-500 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} · Academic session 2025–26</p>
-                    <h2 className="font-display mt-1 text-[28px] sm:text-[34px] tracking-tight text-[#0f1a33] !normal-case">{(() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })()}, Admin</h2>
+                    <h2 className="font-display mt-1 text-[28px] sm:text-[34px] tracking-tight text-[#1c2421] !normal-case">{(() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })()}, Admin</h2>
                     <p className="mt-1 text-sm text-slate-500">Create a question paper, or open a saved one below.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
                     <button onClick={() => navigate('/papers/new')}
-                        className="h-10 px-4 rounded-xl bg-[#0f1a33] hover:bg-[#2639b5] text-white text-[13px] font-semibold flex items-center gap-2 cursor-pointer shadow-sm"><FilePlus2 size={15} className="text-indigo-400" /> Create question paper</button>
+                        className="h-10 px-4 rounded-xl bg-[#1c2421] hover:bg-[#1e5741] text-white text-[13px] font-semibold flex items-center gap-2 cursor-pointer shadow-sm"><FilePlus2 size={15} className="text-indigo-400" /> Create question paper</button>
                 </div>
             </div>
 
@@ -538,7 +538,7 @@ const DashboardHome = ({ view = 'home' }) => {
                             <span className="text-[13px] font-semibold text-slate-500">{label}</span>
                             <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${tone}`}><Icon size={17} /></span>
                         </div>
-                        <p className="font-display mt-3 text-[34px] leading-none tracking-tight text-[#0f1a33]"><AnimatedNumber value={value} /></p>
+                        <p className="font-display mt-3 text-[34px] leading-none tracking-tight text-[#1c2421]"><AnimatedNumber value={value} /></p>
                         <p className="mt-1 text-xs text-slate-400 font-medium truncate">{hint}</p>
                     </div>
                 ))}
@@ -554,7 +554,7 @@ const DashboardHome = ({ view = 'home' }) => {
                         <span className="w-11 h-11 shrink-0 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><ClipboardList size={20} /></span>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h3 className="text-xl font-bold text-[#0f1a33] tracking-tight">Commissioned Exams</h3>
+                                <h3 className="text-xl font-bold text-[#1c2421] tracking-tight">Commissioned Exams</h3>
                                 <span className="rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1"><AnimatedNumber value={commissionedExams.length} /> registered</span>
                             </div>
                             <p className="text-sm text-slate-500 font-medium mt-0.5">Track every department's progress towards each commissioned exam and open the subject papers.</p>
@@ -562,12 +562,12 @@ const DashboardHome = ({ view = 'home' }) => {
                     </div>
                     {view !== 'commissioned' ? (
                     <button type="button" onClick={() => setIsExamSubjectsOpen(!isExamSubjectsOpen)} aria-expanded={isExamSubjectsOpen}
-                        className="self-start md:self-auto h-11 rounded-xl border border-slate-200 bg-white px-4 text-xs font-extrabold uppercase tracking-wider text-slate-600 hover:text-[#0f1a33] hover:border-slate-300 flex items-center gap-2 cursor-pointer">
+                        className="self-start md:self-auto h-11 rounded-xl border border-slate-200 bg-white px-4 text-xs font-extrabold uppercase tracking-wider text-slate-600 hover:text-[#1c2421] hover:border-slate-300 flex items-center gap-2 cursor-pointer">
                         {isExamSubjectsOpen ? 'Hide departments' : 'View 4 subjects & switch exam'} <ChevronDown size={15} className={`transition-transform ${isExamSubjectsOpen ? 'rotate-180' : ''}`} />
                     </button>
                     ) : (
                         <button type="button" onClick={() => setShowCommissionModal(true)}
-                            className="self-start md:self-auto h-10 px-4 rounded-xl bg-[#0f1a33] hover:bg-[#2639b5] text-white text-[13px] font-semibold flex items-center gap-2 cursor-pointer shadow-sm"><Zap size={15} className="text-indigo-400" /> Commission exam</button>
+                            className="self-start md:self-auto h-10 px-4 rounded-xl bg-[#1c2421] hover:bg-[#1e5741] text-white text-[13px] font-semibold flex items-center gap-2 cursor-pointer shadow-sm"><Zap size={15} className="text-indigo-400" /> Commission exam</button>
                     )}
                     {view === 'commissioned' && commissionedExams.length > 0 && (
                         <button type="button" onClick={() => { setDeleteAllError(''); setDeleteAllOpen(true); }}
@@ -585,13 +585,13 @@ const DashboardHome = ({ view = 'home' }) => {
                             <ProgressRing pct={pc} size={56} stroke={6} />
                             <span className="min-w-0 flex-1">
                                 <span className="flex items-center gap-2 flex-wrap">
-                                    <span className="rounded-full bg-[#0f1a33] text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1">{activeExam.examType || 'CET'}</span>
-                                    <span className="text-lg font-extrabold text-[#0f1a33] truncate">{activeExam.title}</span>
+                                    <span className="rounded-full bg-[#1c2421] text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1">{activeExam.examType || 'CET'}</span>
+                                    <span className="text-lg font-extrabold text-[#1c2421] truncate">{activeExam.title}</span>
                                     <span className="rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold px-2.5 py-1">{activeExam.classes && activeExam.classes.length > 1 ? 'Class 11 & 12' : `Class ${activeExam.classes?.[0] || '12'}`}</span>
                                 </span>
                                 <span className="block text-xs text-slate-500 font-semibold mt-1">{ta} of {tt} questions compiled · Physics • Chemistry • Maths • Biology</span>
                             </span>
-                            <ArrowRight size={18} className="text-slate-300 group-hover:text-[#0f1a33] group-hover:translate-x-1 transition-all shrink-0" />
+                            <ArrowRight size={18} className="text-slate-300 group-hover:text-[#1c2421] group-hover:translate-x-1 transition-all shrink-0" />
                         </button>
                     );
                 })()}
@@ -603,10 +603,10 @@ const DashboardHome = ({ view = 'home' }) => {
                         ) : commissionedExams.length === 0 ? (
                             <div className="p-12 border-2 border-dashed border-slate-300 rounded-3xl bg-white text-center">
                                 <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4"><ClipboardList size={26} /></div>
-                                <h4 className="font-extrabold text-lg text-[#0f1a33] mb-1">No Commissioned Exams Yet</h4>
+                                <h4 className="font-extrabold text-lg text-[#1c2421] mb-1">No Commissioned Exams Yet</h4>
                                 <p className="text-sm text-slate-500 mb-5">Create your first standardized exam to open subject question targets.</p>
                                 <button onClick={() => setShowCommissionModal(true)}
-                                    className="bg-indigo-400 hover:bg-indigo-300 text-[#0f1a33] px-6 py-3 rounded-2xl font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-indigo-500/25 cursor-pointer">+ Create Exam</button>
+                                    className="bg-indigo-400 hover:bg-indigo-300 text-[#1c2421] px-6 py-3 rounded-2xl font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-indigo-500/25 cursor-pointer">+ Create Exam</button>
                             </div>
                         ) : (
                             <>
@@ -624,7 +624,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                             const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalAdded / totalTarget) * 100)) : 0;
                                             return (
                                                 <button key={examKey} role="tab" aria-selected={isSelected} onClick={() => setSelectedExamId(examKey)}
-                                                    className={`relative shrink-0 flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer transition-colors ${isSelected ? 'text-[#0f1a33]' : 'text-slate-600 hover:text-[#0f1a33]'}`}>
+                                                    className={`relative shrink-0 flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer transition-colors ${isSelected ? 'text-[#1c2421]' : 'text-slate-600 hover:text-[#1c2421]'}`}>
                                                     {isSelected && <motion.span layoutId="exam-tab-pill" transition={SPRING.soft} className="absolute inset-0 rounded-xl bg-white shadow-md shadow-indigo-900/10 ring-1 ring-black/5" />}
                                                     <span className={`relative text-[11px] font-bold uppercase tracking-wide rounded-md px-1.5 py-0.5 ${isSelected ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600'}`}>{exam.examType || 'CET'}</span>
                                                     <span className="relative max-w-[220px] truncate" title={exam.title}>{exam.title}</span>
@@ -647,18 +647,18 @@ const DashboardHome = ({ view = 'home' }) => {
                                     return (
                                         <div className="space-y-5">
                                             {/* active exam banner */}
-                                            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f1a33] via-[#2b2a6e] to-[#1c2b70] text-white p-6 sm:p-7 shadow-[0_24px_60px_-30px_rgba(30,27,75,0.6)]">
+                                            <div className="relative overflow-hidden rounded-3xl bg-[#1e5741] text-white p-6 sm:p-7 shadow-[0_24px_60px_-30px_rgba(30,27,75,0.6)]">
                                                 <span aria-hidden="true" className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-indigo-400/15 blur-2xl" />
                                                 <div className="relative flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                                            <span className="rounded-full bg-indigo-400 text-[#0f1a33] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1">{exam.examType || 'CET'}</span>
+                                                            <span className="rounded-full bg-indigo-400 text-[#1c2421] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1">{exam.examType || 'CET'}</span>
                                                             <span className="rounded-full bg-white/10 text-white/80 text-[11px] font-bold px-2.5 py-1">{exam.classes && exam.classes.length > 1 ? 'Class 11 & 12' : `Class ${exam.classes?.[0] || '12'}`}</span>
                                                         </div>
                                                         <h4 className="text-2xl font-extrabold tracking-tight truncate">{exam.title}</h4>
                                                         <div className="mt-4 max-w-md">
                                                             <div className="flex justify-between text-xs font-bold text-white/70 mb-1.5"><span>Total readiness</span><span>{totalAdded} / {totalTarget} · {overallPct}%</span></div>
-                                                            <div className="h-2.5 rounded-full bg-white/15 overflow-hidden"><motion.div className="h-full rounded-full bg-gradient-to-r from-indigo-300 to-emerald-400" initial={{ width: 0 }} animate={{ width: `${overallPct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 24 }} /></div>
+                                                            <div className="h-2.5 rounded-full bg-white/15 overflow-hidden"><motion.div className="h-full rounded-full bg-emerald-500" initial={{ width: 0 }} animate={{ width: `${overallPct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 24 }} /></div>
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center gap-2 flex-wrap">
@@ -675,7 +675,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                                             );
                                                         })()}
                                                         <button onClick={() => setSelectedViewExam(exam)} className="h-11 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer"><Eye size={15} /> View Full Paper</button>
-                                                        <button onClick={() => setSelectedAnalysisExam(exam)} className="h-11 px-4 rounded-2xl bg-indigo-400 hover:bg-indigo-300 text-[#0f1a33] text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer"><BarChart3 size={15} /> Analysis</button>
+                                                        <button onClick={() => setSelectedAnalysisExam(exam)} className="h-11 px-4 rounded-2xl bg-indigo-400 hover:bg-indigo-300 text-[#1c2421] text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer"><BarChart3 size={15} /> Analysis</button>
                                                         <button onClick={() => handleDeleteExam(exam._id || exam.id)} className="h-11 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500 text-rose-200 hover:text-white border border-rose-400/30 text-xs font-extrabold flex items-center gap-2 cursor-pointer"><Trash2 size={15} /> Delete</button>
                                                     </div>
                                                 </div>
@@ -722,7 +722,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                                                 <div className="flex items-center justify-between gap-3">
                                                                     <div className="flex items-center gap-3 min-w-0">
                                                                         <span className={`w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center ${tone.tile}`}><SubIcon size={22} /></span>
-                                                                        <h5 className="text-base font-extrabold text-[#0f1a33] truncate">{subName}</h5>
+                                                                        <h5 className="text-base font-extrabold text-[#1c2421] truncate">{subName}</h5>
                                                                     </div>
                                                                     <span className={`shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${isReady ? 'bg-emerald-100 text-emerald-800' : count > 0 ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}`}>
                                                                         {isReady ? 'Ready' : count > 0 ? 'In progress' : 'Pending'}
@@ -732,7 +732,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                                                 <div className="mt-5 flex items-center gap-4">
                                                                     <ProgressRing pct={pct} size={76} stroke={7} />
                                                                     <div className="min-w-0">
-                                                                        <p className="text-2xl font-extrabold text-[#0f1a33] leading-none"><AnimatedNumber value={count} /><span className="text-sm font-bold text-slate-400"> / {target}</span></p>
+                                                                        <p className="text-2xl font-extrabold text-[#1c2421] leading-none"><AnimatedNumber value={count} /><span className="text-sm font-bold text-slate-400"> / {target}</span></p>
                                                                         <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-1">Questions</p>
                                                                         <p className="text-[11px] font-bold text-amber-600 mt-1">{isJEE ? '20 Sec A + 5 Sec B' : `${target} Qs quota`}</p>
                                                                     </div>
@@ -754,10 +754,10 @@ const DashboardHome = ({ view = 'home' }) => {
                                                                 {submittedPaperId ? (
                                                                     <div className="flex items-center gap-2">
                                                                         <button type="button" onClick={() => navigate(`/admin/dashboard/preview/${submittedPaperId}`)} title="View & Download PDF in single subject form"
-                                                                            className="flex-1 h-11 rounded-2xl bg-gradient-to-r from-[#0f1a33] to-[#2639b5] text-indigo-300 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-950/20 cursor-pointer"><Eye size={15} /> View / PDF</button>
+                                                                            className="flex-1 h-11 rounded-2xl bg-[#1e5741] text-indigo-300 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-950/20 cursor-pointer"><Eye size={15} /> View / PDF</button>
                                                                         <button type="button" title="Edit questions for this subject"
                                                                             onClick={() => navigate(`/admin/dashboard/create-paper?examId=${exam._id || exam.id}&paperId=${submittedPaperId}&subject=${subName}&examType=${exam.examType || 'CET'}&examTitle=${encodeURIComponent(exam.title)}&classes=${encodeURIComponent(exam.classes ? (exam.classes.includes('11') && exam.classes.includes('12') ? 'Both' : exam.classes[0]) : '12')}`)}
-                                                                            className="h-11 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#0f1a33] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"><Pencil size={14} /> Edit</button>
+                                                                            className="h-11 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#1c2421] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"><Pencil size={14} /> Edit</button>
                                                                     </div>
                                                                 ) : (
                                                                     <button type="button"
@@ -788,7 +788,7 @@ const DashboardHome = ({ view = 'home' }) => {
                         <span className="w-11 h-11 shrink-0 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"><FolderOpen size={20} /></span>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h3 className="text-xl font-bold text-[#0f1a33] tracking-tight">Saved Papers</h3>
+                                <h3 className="text-xl font-bold text-[#1c2421] tracking-tight">Saved Papers</h3>
                                 <span className="rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1"><AnimatedNumber value={allPapers.length} /> total</span>
                             </div>
                             <p className="text-sm text-slate-500 font-medium mt-0.5">Every question paper your faculty has saved, ready to open, analyse or export.</p>
@@ -799,12 +799,12 @@ const DashboardHome = ({ view = 'home' }) => {
                             <div className="inline-flex rounded-xl bg-slate-200/70 p-1" role="group" aria-label="Layout">
                                 {[['grid', LayoutGrid, 'Grid'], ['list', List, 'List']].map(([key, Icon, label]) => (
                                     <button key={key} type="button" onClick={() => setPaperView(key)} aria-pressed={paperView === key} aria-label={`${label} view`} title={`${label} view`}
-                                        className={`w-10 h-9 rounded-lg flex items-center justify-center cursor-pointer ${paperView === key ? 'bg-white text-[#0f1a33] shadow' : 'text-slate-500 hover:text-slate-700'}`}><Icon size={17} /></button>
+                                        className={`w-10 h-9 rounded-lg flex items-center justify-center cursor-pointer ${paperView === key ? 'bg-white text-[#1c2421] shadow' : 'text-slate-500 hover:text-slate-700'}`}><Icon size={17} /></button>
                                 ))}
                             </div>
                         )}
                         <button type="button" onClick={() => setIsSavedPapersOpen(!isSavedPapersOpen)} aria-expanded={isSavedPapersOpen}
-                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-xs font-extrabold uppercase tracking-wider text-slate-600 hover:text-[#0f1a33] hover:border-slate-300 flex items-center gap-2 cursor-pointer">
+                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-xs font-extrabold uppercase tracking-wider text-slate-600 hover:text-[#1c2421] hover:border-slate-300 flex items-center gap-2 cursor-pointer">
                             {isSavedPapersOpen ? 'Hide' : 'Show'} <ChevronDown size={15} className={`transition-transform ${isSavedPapersOpen ? 'rotate-180' : ''}`} />
                         </button>
                     </div>
@@ -824,12 +824,12 @@ const DashboardHome = ({ view = 'home' }) => {
                                 const on = savedPapersCategory === key;
                                 return (
                                     <button key={key} type="button" onClick={() => { setSavedPapersCategory(key); setVisiblePapers(9); }} aria-pressed={on}
-                                        className={`rounded-2xl p-4 text-left bg-white border transition-all cursor-pointer hover:shadow-md ${on ? 'border-[#0f1a33] ring-2 ring-[#0f1a33]/10' : 'border-slate-200'}`}>
+                                        className={`rounded-2xl p-4 text-left bg-white border transition-all cursor-pointer hover:shadow-md ${on ? 'border-[#1c2421] ring-2 ring-[#1c2421]/10' : 'border-slate-200'}`}>
                                         <span className="flex items-center justify-between">
                                             <span className="text-[13px] font-semibold text-slate-500">{label}</span>
                                             <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${chip}`}><Icon size={15} /></span>
                                         </span>
-                                        <span className="mt-2 block text-2xl font-bold tracking-tight text-[#0f1a33]"><AnimatedNumber value={n} /></span>
+                                        <span className="mt-2 block text-2xl font-bold tracking-tight text-[#1c2421]"><AnimatedNumber value={n} /></span>
                                         <span className="mt-2 block h-1 rounded-full bg-slate-100 overflow-hidden"><span className={`block h-full rounded-full ${bar}`} style={{ width: `${share}%` }} /></span>
                                     </button>
                                 );
@@ -843,7 +843,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                 <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <input type="text" value={savedPapersSearch} onChange={(e) => setSavedPapersSearch(e.target.value)}
                                     placeholder="Search saved papers by title, subject or exam…"
-                                    className="w-full h-12 rounded-2xl border border-slate-200 bg-slate-50 pl-11 pr-11 text-sm font-semibold text-[#0f1a33] placeholder:text-slate-400 outline-none focus:border-indigo-400 focus:bg-white" />
+                                    className="w-full h-12 rounded-2xl border border-slate-200 bg-slate-50 pl-11 pr-11 text-sm font-semibold text-[#1c2421] placeholder:text-slate-400 outline-none focus:border-indigo-400 focus:bg-white" />
                                 {savedPapersSearch && (
                                     <button type="button" onClick={() => setSavedPapersSearch('')} aria-label="Clear search"
                                         className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer"><X size={15} /></button>
@@ -852,7 +852,7 @@ const DashboardHome = ({ view = 'home' }) => {
                             <label className="relative flex items-center gap-2 h-12 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-xs font-extrabold uppercase tracking-wider text-slate-500 cursor-pointer">
                                 <ArrowDownUp size={15} />
                                 <select value={paperSort} onChange={(e) => { setPaperSort(e.target.value); setVisiblePapers(9); }} aria-label="Sort papers"
-                                    className="bg-transparent text-[#0f1a33] font-extrabold outline-none cursor-pointer pr-1">
+                                    className="bg-transparent text-[#1c2421] font-extrabold outline-none cursor-pointer pr-1">
                                     <option value="newest">Newest first</option>
                                     <option value="oldest">Oldest first</option>
                                     <option value="questions">Most questions</option>
@@ -867,7 +867,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                         return (
                                             <button key={key} type="button" onClick={() => setSavedPapersCategory(key)} aria-pressed={on}
                                                 className={`relative rounded-xl px-3.5 h-10 flex items-center gap-2 text-[13px] font-bold cursor-pointer ${on ? 'text-indigo-300' : 'text-slate-600 hover:bg-slate-100'}`}>
-                                                {on && <motion.span layoutId="paper-chip" transition={SPRING.bouncy} className="absolute inset-0 rounded-xl bg-[#0f1a33] shadow-lg shadow-blue-950/25" />}
+                                                {on && <motion.span layoutId="paper-chip" transition={SPRING.bouncy} className="absolute inset-0 rounded-xl bg-[#1c2421] shadow-lg shadow-blue-950/25" />}
                                                 <Icon size={15} className="relative" /><span className="relative">{label}</span>
                                                 <span className={`relative rounded-full px-1.5 text-[11px] font-extrabold ${on ? 'bg-white/15 text-indigo-200' : 'bg-slate-100 text-slate-500'}`}>{key === 'ALL' ? allPapers.length : getSavedCategoryCount(key)}</span>
                                             </button>
@@ -880,7 +880,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                         return (
                                             <button key={sub} type="button" onClick={() => setSavedPapersCategory(sub)} aria-pressed={on}
                                                 className={`relative rounded-xl px-3.5 h-10 flex items-center gap-2 text-[13px] font-bold cursor-pointer ${on ? 'text-indigo-300' : 'text-slate-600 hover:bg-slate-100'}`}>
-                                                {on && <motion.span layoutId="paper-chip" transition={SPRING.bouncy} className="absolute inset-0 rounded-xl bg-[#0f1a33] shadow-lg shadow-blue-950/25" />}
+                                                {on && <motion.span layoutId="paper-chip" transition={SPRING.bouncy} className="absolute inset-0 rounded-xl bg-[#1c2421] shadow-lg shadow-blue-950/25" />}
                                                 <SubIcon size={15} className="relative" /><span className="relative">{sub}</span>
                                                 <span className={`relative rounded-full px-1.5 text-[11px] font-extrabold ${on ? 'bg-white/15 text-indigo-200' : 'bg-slate-100 text-slate-500'}`}>{getSavedCategoryCount(sub)}</span>
                                             </button>
@@ -915,14 +915,14 @@ const DashboardHome = ({ view = 'home' }) => {
                                 return (
                                     <div className="py-16 px-4 text-center rounded-3xl bg-white border border-dashed border-slate-300">
                                         <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4"><AlertCircle className="w-7 h-7" /></div>
-                                        <h5 className="font-extrabold text-base text-[#0f1a33]">
+                                        <h5 className="font-extrabold text-base text-[#1c2421]">
                                             {savedPapersSearch.trim() ? `No papers match “${savedPapersSearch}” in ${savedPapersCategory}` : `No papers saved under ${savedPapersCategory}`}
                                         </h5>
                                         <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
                                             {isIndividual ? `Only papers created purely for ${savedPapersCategory} appear here. NEET, JEE and CET papers are kept in their own exam categories.` : `There are currently no papers cataloged under ${savedPapersCategory}.`}
                                         </p>
                                         <button type="button" onClick={() => { setSavedPapersCategory('ALL'); setSavedPapersSearch(''); }}
-                                            className="mt-5 px-5 py-2.5 rounded-xl bg-[#0f1a33] text-indigo-300 text-xs font-extrabold uppercase tracking-wider cursor-pointer">View all saved papers ({allPapers.length})</button>
+                                            className="mt-5 px-5 py-2.5 rounded-xl bg-[#1c2421] text-indigo-300 text-xs font-extrabold uppercase tracking-wider cursor-pointer">View all saved papers ({allPapers.length})</button>
                                     </div>
                                 );
                             }
@@ -969,12 +969,12 @@ const DashboardHome = ({ view = 'home' }) => {
                                                         <span className={`absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b ${accent.bar}`} aria-hidden="true" />
                                                         <span className="w-10 h-10 shrink-0 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><SubIcon size={19} /></span>
                                                         <span className="min-w-0 flex-1">
-                                                            <span className="block font-extrabold text-[#0f1a33] truncate" title={p.title || 'Untitled Question Paper'}>{p.title || 'Untitled Question Paper'}</span>
+                                                            <span className="block font-extrabold text-[#1c2421] truncate" title={p.title || 'Untitled Question Paper'}>{p.title || 'Untitled Question Paper'}</span>
                                                             <span className="block text-xs text-slate-500 font-semibold truncate">{p.subject || 'All Subjects'} · {p.classes?.length ? `Class ${p.classes.join(', ')}` : 'Class 12'} · {qCount} questions · {dt.date}</span>
                                                         </span>
                                                         <span className={`hidden sm:inline text-[11px] font-extrabold px-2.5 py-1 rounded-full border uppercase ${accent.chip}`}>{examLabel}</span>
-                                                        <button type="button" onClick={(e) => { e.stopPropagation(); open(); }} className="h-9 px-4 rounded-xl bg-[#0f1a33] text-indigo-300 text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"><Eye size={14} /> View</button>
-                                                        <button type="button" onClick={openStats} title="View paper analysis" className="h-9 px-3 rounded-xl bg-amber-50 text-[#0f1a33] border border-amber-200 text-xs font-extrabold cursor-pointer">Stats</button>
+                                                        <button type="button" onClick={(e) => { e.stopPropagation(); open(); }} className="h-9 px-4 rounded-xl bg-[#1c2421] text-indigo-300 text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"><Eye size={14} /> View</button>
+                                                        <button type="button" onClick={openStats} title="View paper analysis" className="h-9 px-3 rounded-xl bg-amber-50 text-[#1c2421] border border-amber-200 text-xs font-extrabold cursor-pointer">Stats</button>
                                                         <button type="button" disabled={isDeleting} onClick={(e) => handleDeletePaper(e, p)} title="Delete paper" aria-label="Delete paper"
                                                             className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer">{isDeleting ? <span className="animate-spin text-xs">⏳</span> : <Trash2 className="w-4 h-4" />}</button>
                                                     </motion.div>
@@ -997,20 +997,20 @@ const DashboardHome = ({ view = 'home' }) => {
                                                                 className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-slate-300 hover:text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer">{isDeleting ? <span className="animate-spin text-xs">⏳</span> : <Trash2 className="w-4 h-4" />}</button>
                                                             </div>
                                                         </div>
-                                                        <h5 className="mt-4 text-lg font-extrabold text-[#0f1a33] leading-snug line-clamp-2 group-hover:text-blue-700 transition-colors" title={p.title || 'Untitled Question Paper'}>{p.title || 'Untitled Question Paper'}</h5>
+                                                        <h5 className="mt-4 text-lg font-extrabold text-[#1c2421] leading-snug line-clamp-2 group-hover:text-blue-700 transition-colors" title={p.title || 'Untitled Question Paper'}>{p.title || 'Untitled Question Paper'}</h5>
 
                                                         <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
-                                                            <div className="rounded-2xl bg-slate-50 py-2.5"><dt className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Questions</dt><dd className="text-lg font-extrabold text-[#0f1a33]">{qCount}</dd></div>
-                                                            <div className="rounded-2xl bg-slate-50 py-2.5"><dt className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Class</dt><dd className="text-lg font-extrabold text-[#0f1a33]">{p.classes?.length ? p.classes.join(', ') : '12'}</dd></div>
-                                                            <div className="rounded-2xl bg-slate-50 py-2.5 px-1"><dt className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Saved</dt><dd className="text-[13px] font-extrabold text-[#0f1a33] leading-tight pt-1">{dt.date}</dd></div>
+                                                            <div className="rounded-2xl bg-slate-50 py-2.5"><dt className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Questions</dt><dd className="text-lg font-extrabold text-[#1c2421]">{qCount}</dd></div>
+                                                            <div className="rounded-2xl bg-slate-50 py-2.5"><dt className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Class</dt><dd className="text-lg font-extrabold text-[#1c2421]">{p.classes?.length ? p.classes.join(', ') : '12'}</dd></div>
+                                                            <div className="rounded-2xl bg-slate-50 py-2.5 px-1"><dt className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Saved</dt><dd className="text-[13px] font-extrabold text-[#1c2421] leading-tight pt-1">{dt.date}</dd></div>
                                                         </dl>
                                                         {dt.time && <p className="mt-2.5 text-[11px] text-slate-400 font-semibold flex items-center gap-1.5"><Clock size={12} /> {dt.time}</p>}
                                                     </div>
                                                     <div className="relative px-5 pb-5 flex items-center gap-2">
                                                         <button type="button" onClick={(e) => { e.stopPropagation(); open(); }}
-                                                            className="flex-1 h-11 rounded-2xl bg-gradient-to-r from-[#0f1a33] to-[#2639b5] text-indigo-300 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-950/20 cursor-pointer"><Eye size={15} /> View paper</button>
+                                                            className="flex-1 h-11 rounded-2xl bg-[#1e5741] text-indigo-300 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-950/20 cursor-pointer"><Eye size={15} /> View paper</button>
                                                         <button type="button" onClick={openStats} title="View paper analysis"
-                                                            className="h-11 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-[#0f1a33] border border-amber-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"><BarChart3 size={15} /> Stats</button>
+                                                            className="h-11 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-[#1c2421] border border-amber-200 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"><BarChart3 size={15} /> Stats</button>
                                                     </div>
                                                 </motion.div>
                                             );
@@ -1019,7 +1019,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                     {sortedPapers.length > shownPapers.length && (
                                         <div className="mt-6 flex justify-center">
                                             <button type="button" onClick={() => setVisiblePapers(v => v + 9)}
-                                                className="h-12 px-8 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-md text-xs font-extrabold uppercase tracking-wider text-[#0f1a33] flex items-center gap-2 cursor-pointer">
+                                                className="h-12 px-8 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-md text-xs font-extrabold uppercase tracking-wider text-[#1c2421] flex items-center gap-2 cursor-pointer">
                                                 Show more <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-500">{sortedPapers.length - shownPapers.length} left</span>
                                             </button>
                                         </div>
@@ -1039,7 +1039,7 @@ const DashboardHome = ({ view = 'home' }) => {
                         <div className="flex items-start gap-3">
                             <span className="w-11 h-11 shrink-0 rounded-xl bg-red-100 text-red-600 flex items-center justify-center"><Trash2 size={20} /></span>
                             <div>
-                                <h3 className="text-lg font-bold text-[#0f1a33]">Delete all {commissionedExams.length} commissioned exam{commissionedExams.length === 1 ? '' : 's'}?</h3>
+                                <h3 className="text-lg font-bold text-[#1c2421]">Delete all {commissionedExams.length} commissioned exam{commissionedExams.length === 1 ? '' : 's'}?</h3>
                                 <p className="mt-1 text-sm text-slate-600">They are removed from the database for good, together with the student sittings of those exams. This cannot be undone.</p>
                             </div>
                         </div>
@@ -1081,9 +1081,9 @@ const DashboardHome = ({ view = 'home' }) => {
                             className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 overflow-hidden">
                             <header className="flex items-start justify-between gap-4 px-7 pt-6 pb-5 border-b border-slate-100">
                                 <div className="flex items-center gap-3.5">
-                                    <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30"><Zap size={22} /></span>
+                                    <span className="w-12 h-12 rounded-2xl bg-[#1e5741] text-white flex items-center justify-center shadow-lg shadow-indigo-500/30"><Zap size={22} /></span>
                                     <div>
-                                        <h2 className="text-xl font-bold text-[#0f1a33] tracking-tight !normal-case">Commission an exam</h2>
+                                        <h2 className="text-xl font-bold text-[#1c2421] tracking-tight !normal-case">Commission an exam</h2>
                                         <p className="text-sm text-slate-600">Name it, pick the type — a block for each subject is created for you.</p>
                                     </div>
                                 </div>
@@ -1108,7 +1108,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                                     <button key={p.key} type="button" role="radio" aria-checked={on} onClick={() => pickPreset(p)}
                                                         className={`relative text-left rounded-2xl border-2 p-4 transition-all cursor-pointer ${on ? 'border-indigo-500 bg-indigo-50/70 shadow-md shadow-indigo-500/10' : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'}`}>
                                                         <span className={`w-9 h-9 rounded-xl bg-gradient-to-br ${p.tone} text-white flex items-center justify-center`}><p.Icon size={17} /></span>
-                                                        <span className="mt-3 flex items-baseline gap-2"><span className="text-base font-bold text-[#0f1a33]">{p.name}</span><span className="text-xs font-semibold text-slate-500">{p.tag}</span></span>
+                                                        <span className="mt-3 flex items-baseline gap-2"><span className="text-base font-bold text-[#1c2421]">{p.name}</span><span className="text-xs font-semibold text-slate-500">{p.tag}</span></span>
                                                         <span className="mt-1 block text-xs text-slate-600">{p.note}</span>
                                                         <span className="mt-2 block text-xs font-bold text-indigo-700">{p.subjects.length} subjects · {p.subjects.length * p.each} questions</span>
                                                         {on && <span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center"><Check size={14} strokeWidth={3} /></span>}
@@ -1123,7 +1123,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                         <div className="inline-flex p-1 rounded-xl bg-slate-100" role="radiogroup">
                                             {[['11', 'Class 11'], ['12', 'Class 12'], ['Both', 'Both 11 & 12']].map(([val, label]) => (
                                                 <button key={val} type="button" role="radio" aria-checked={classValue === val} onClick={() => setClass(val)}
-                                                    className={`h-10 px-5 rounded-lg text-sm font-semibold cursor-pointer transition-all ${classValue === val ? 'bg-white text-[#0f1a33] shadow' : 'text-slate-600 hover:text-slate-900'}`}>{label}</button>
+                                                    className={`h-10 px-5 rounded-lg text-sm font-semibold cursor-pointer transition-all ${classValue === val ? 'bg-white text-[#1c2421] shadow' : 'text-slate-600 hover:text-slate-900'}`}>{label}</button>
                                             ))}
                                         </div>
                                     </fieldset>
@@ -1145,7 +1145,7 @@ const DashboardHome = ({ view = 'home' }) => {
                                 </div>
 
                                 <footer className="flex items-center justify-between gap-4 px-7 py-4 border-t border-slate-100 bg-slate-50/70">
-                                    <p className="text-sm text-slate-600"><span className="font-bold text-[#0f1a33]">{preset.subjects.length} blocks</span> · {total} questions in total</p>
+                                    <p className="text-sm text-slate-600"><span className="font-bold text-[#1c2421]">{preset.subjects.length} blocks</span> · {total} questions in total</p>
                                     <div className="flex gap-2.5">
                                         <button type="button" onClick={() => setShowCommissionModal(false)} className="h-11 px-5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
                                         <button type="submit" className="h-11 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-indigo-600/25 cursor-pointer"><Zap size={16} /> Commission exam</button>

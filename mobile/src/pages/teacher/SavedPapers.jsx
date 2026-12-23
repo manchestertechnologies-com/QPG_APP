@@ -602,7 +602,7 @@ const SavedPapers = () => {
                                         flexDirection: 'column',
                                         justifyContent: 'space-between',
                                         gap: '12px',
-                                        borderLeft: '6px solid #3f5efb',
+                                        borderLeft: '6px solid #2b7358',
                                     }}
                                 >
                                     <div>

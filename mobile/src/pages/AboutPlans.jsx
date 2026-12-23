@@ -27,7 +27,7 @@ function Card({ icon: Icon, tone, title, children, delay = 0 }) {
         <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING.soft, delay }} className="surface p-6 space-y-4">
             <div className="flex items-center gap-3">
                 <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${tone}`}><Icon size={20} /></span>
-                <h3 className="text-lg font-bold text-[#0f1a33]">{title}</h3>
+                <h3 className="text-lg font-bold text-[#1c2421]">{title}</h3>
             </div>
             {children}
         </motion.section>
@@ -41,7 +41,7 @@ export default function AboutPlans() {
                 <Card icon={BadgeIndianRupee} tone="bg-emerald-100 text-emerald-700" title="Subscription">
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
                         <p className="text-sm font-semibold text-emerald-800">Individual Subject Plan</p>
-                        <p className="mt-1 text-3xl font-black text-[#0f1a33]">₹199<span className="text-base font-semibold text-slate-500"> / month per subject</span></p>
+                        <p className="mt-1 text-3xl font-black text-[#1c2421]">₹199<span className="text-base font-semibold text-slate-500"> / month per subject</span></p>
                         <p className="mt-2 text-sm text-slate-600">Unlimited question paper generation.</p>
                     </div>
                     <p className="text-sm text-slate-600">For all-subject or customised plans, contact our team.</p>
@@ -57,7 +57,7 @@ export default function AboutPlans() {
 
                 <Card icon={Sparkles} tone="bg-amber-100 text-amber-700" title="About Manchester Technologies" delay={0.1}>
                     <p className="text-sm text-slate-700">Our mission is to simplify educational management.</p>
-                    <p className="text-sm font-black tracking-wide text-[#0f1a33]">ONE PLATFORM. MULTIPLE SOLUTIONS. ONE COMPLETE ECOSYSTEM.</p>
+                    <p className="text-sm font-black tracking-wide text-[#1c2421]">ONE PLATFORM. MULTIPLE SOLUTIONS. ONE COMPLETE ECOSYSTEM.</p>
                     <p className="text-sm text-slate-600"><span className="font-semibold">Special services:</span> Student Counselling Board for Engineering, Medical, Agriculture and other streams.</p>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Innovate. Develop. Dominate.</p>
                 </Card>

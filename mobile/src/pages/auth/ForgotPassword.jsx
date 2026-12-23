@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, KeyRound, Lock, ArrowRight } from 'lucide-react';
+import { Mail, KeyRound, Lock } from 'lucide-react';
 import api from '../../api';
 import AuthShell from './AuthShell';
 import { Field, Notice, SubmitButton, fieldClass, errorText } from './authFields';
@@ -46,8 +46,8 @@ export default function ForgotPassword() {
 
     return (
         <AuthShell>
-            <h2 className="font-display text-[1.75rem] leading-tight text-[#0f1a33]">Forgot password</h2>
-            <p className="mt-1.5 text-[15px] text-[#4a5470]">We email you a code to set a new password.</p>
+            <h2 className="font-display text-[1.7rem] leading-tight font-semibold text-[#1c2421]">Forgot password</h2>
+            <p className="mt-1.5 text-[15px] text-[#56605b]">We email you a code to set a new password.</p>
             <Notice>{error}</Notice>
             <Notice kind="ok">{info}</Notice>
 
@@ -56,7 +56,7 @@ export default function ForgotPassword() {
                     <Field label="Email" Icon={Mail}>
                         <input type="email" required autoComplete="email" placeholder="name@example.com" value={form.email} onChange={set('email')} className={fieldClass} />
                     </Field>
-                    <SubmitButton busy={busy} busyText="Sending code…"><span>Email me a code</span><ArrowRight size={17} /></SubmitButton>
+                    <SubmitButton busy={busy} busyText="Sending code…"><span>Email me a code</span></SubmitButton>
                 </form>
             ) : (
                 <form onSubmit={reset} className="mt-7 space-y-5">
@@ -69,12 +69,12 @@ export default function ForgotPassword() {
                     <Field label="New password again" Icon={Lock}>
                         <input type="password" required minLength={8} autoComplete="new-password" placeholder="The same password" value={form.confirm} onChange={set('confirm')} className={fieldClass} />
                     </Field>
-                    <SubmitButton busy={busy} busyText="Saving…"><span>Set new password</span><ArrowRight size={17} /></SubmitButton>
-                    <button type="button" onClick={() => sendCode()} disabled={busy} className="w-full text-sm font-semibold text-[#2639b5] hover:underline disabled:opacity-60">Send the code again</button>
+                    <SubmitButton busy={busy} busyText="Saving…"><span>Set new password</span></SubmitButton>
+                    <button type="button" onClick={() => sendCode()} disabled={busy} className="w-full text-sm font-semibold text-[#1e5741] hover:underline disabled:opacity-60">Send the code again</button>
                 </form>
             )}
 
-            <p className="mt-6 text-center text-sm font-medium text-[#4a5470]"><Link to="/" className="text-[#2639b5] hover:underline">Back to sign in</Link></p>
+            <p className="mt-6 text-center text-sm font-medium text-[#56605b]"><Link to="/" className="text-[#1e5741] hover:underline">Back to sign in</Link></p>
         </AuthShell>
     );
 }

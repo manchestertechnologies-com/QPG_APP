@@ -84,7 +84,7 @@ export default function MyPlan() {
                     description: `${order.subject}: question papers for one month`,
                     image: `${window.location.origin}/logo.png`,
                     prefill: order.prefill,
-                    theme: { color: '#2639b5' },
+                    theme: { color: '#1e5741' },
                     handler: async (resp) => {
                         try { await confirm(resp); } catch (err) { setError(errorText(err, 'We could not confirm the payment yet. If money was taken, it is added automatically within a few minutes.')); }
                         resolve();
@@ -111,7 +111,7 @@ export default function MyPlan() {
     return (
         <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
             <header>
-                <h1 className="text-2xl font-extrabold text-[#0b1324]">My plan</h1>
+                <h1 className="text-2xl font-extrabold text-[#1a2621]">My plan</h1>
                 <p className="mt-1 text-sm text-slate-500">One account is for one subject: ₹{plan?.priceInr ?? 199} a month, with unlimited question papers in it (NEET, JEE and CET patterns, and assignments).</p>
             </header>
 
@@ -122,18 +122,18 @@ export default function MyPlan() {
                 <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 flex gap-3">
                     <Sparkles className="text-amber-600 shrink-0" />
                     <div>
-                        <p className="font-extrabold text-[#0b1324]">All subjects, unlimited papers</p>
+                        <p className="font-extrabold text-[#1a2621]">All subjects, unlimited papers</p>
                         <p className="text-sm text-slate-600">{plan.allAccessUntil ? `Until ${fmtDate(plan.allAccessUntil)}.` : 'No end date.'} Given by Manchester Technologies.</p>
                     </div>
                 </div>
             ) : (
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 flex gap-3">
-                    <Gift className="text-[#2639b5] shrink-0" />
+                    <Gift className="text-[#1e5741] shrink-0" />
                     <div>
-                        <p className="font-extrabold text-[#0b1324]">{plan?.freePapersLeft > 0 ? `${plan.freePapersLeft} free paper left` : 'Free paper used'}</p>
+                        <p className="font-extrabold text-[#1a2621]">{plan?.freePapersLeft > 0 ? `${plan.freePapersLeft} free paper left` : 'Free paper used'}</p>
                         <p className="text-sm text-slate-600">
                             {plan?.freePapersLeft > 0
-                                ? <>Make one {plan.accountSubject || ''} paper free (NEET, JEE, CET or an assignment). <Link to="/papers/new" className="font-bold text-[#2639b5] underline">Create it now</Link>.</>
+                                ? <>Make one {plan.accountSubject || ''} paper free (NEET, JEE, CET or an assignment). <Link to="/papers/new" className="font-bold text-[#1e5741] underline">Create it now</Link>.</>
                                 : `Buy ${plan?.accountSubject || 'your subject'} below to keep making papers.`}
                         </p>
                     </div>
@@ -142,12 +142,12 @@ export default function MyPlan() {
 
             {plan && !plan.unlimited && plan.role === 'teacher' && !plan.accountSubject && (
                 <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5">
-                    <p className="font-extrabold text-[#0b1324]">Choose your subject</p>
+                    <p className="font-extrabold text-[#1a2621]">Choose your subject</p>
                     <p className="mt-1 text-sm text-slate-600">Each account is for one subject. Your papers and your plan are for this subject only.</p>
                     <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {plan.subjects.map(s => (
                             <button key={s} type="button" disabled={!!buying} onClick={() => chooseSubject(s)}
-                                className="rounded-xl border border-[#2639b5]/30 bg-white py-2.5 text-sm font-bold text-[#2639b5] hover:bg-[#2639b5] hover:text-amber-300 disabled:opacity-60">{s}</button>
+                                className="rounded-xl border border-[#1e5741]/30 bg-white py-2.5 text-sm font-bold text-[#1e5741] hover:bg-[#1e5741] hover:text-amber-300 disabled:opacity-60">{s}</button>
                         ))}
                     </div>
                 </section>
@@ -161,7 +161,7 @@ export default function MyPlan() {
                     return (
                         <div key={s} className={`rounded-2xl border p-5 bg-white ${on ? 'border-emerald-300' : 'border-slate-200'}`}>
                             <div className="flex items-center justify-between">
-                                <h2 className="text-lg font-extrabold text-[#0b1324]">{s}</h2>
+                                <h2 className="text-lg font-extrabold text-[#1a2621]">{s}</h2>
                                 {on && <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 rounded-full px-2.5 py-1">Active</span>}
                             </div>
                             <p className="mt-1 text-sm text-slate-600 min-h-[1.25rem]">
@@ -172,7 +172,7 @@ export default function MyPlan() {
                             </p>
                             {!plan?.unlimited && !assigned && plan?.role === 'teacher' && (
                                 <button type="button" onClick={() => buy(s)} disabled={!!buying || !plan.paymentsReady}
-                                    className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#2639b5] py-2.5 text-sm font-extrabold text-amber-300 disabled:opacity-60">
+                                    className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#1e5741] py-2.5 text-sm font-extrabold text-amber-300 disabled:opacity-60">
                                     {buying === s ? <Loader2 size={15} className="animate-spin" /> : <IndianRupee size={15} />}
                                     {on ? `Add a month (₹${plan.priceInr})` : `Buy for ₹${plan.priceInr} / month`}
                                 </button>
@@ -187,9 +187,9 @@ export default function MyPlan() {
             )}
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5">
-                <p className="font-extrabold text-[#0b1324]">Teach another subject?</p>
+                <p className="font-extrabold text-[#1a2621]">Teach another subject?</p>
                 <p className="mt-1 text-sm text-slate-600">Create another account for it with a different email, or contact us for institution plans. To change this account's subject, contact us.</p>
-                <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold text-[#2639b5]">
+                <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold text-[#1e5741]">
                     <a href="mailto:hello@manchestertechnologies.in" className="flex items-center gap-1.5"><Mail size={15} /> hello@manchestertechnologies.in</a>
                     <a href="tel:+919036351517" className="flex items-center gap-1.5"><Phone size={15} /> 9036351517</a>
                 </div>

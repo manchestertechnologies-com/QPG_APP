@@ -43,7 +43,7 @@ function QuestionRepeatCard() {
             <div className="flex items-center gap-3">
                 <span className="w-11 h-11 rounded-xl flex items-center justify-center bg-indigo-100 text-indigo-700"><History size={20} /></span>
                 <div>
-                    <h3 className="text-lg font-bold text-[#0f1a33]">Using a question again</h3>
+                    <h3 className="text-lg font-bold text-[#1c2421]">Using a question again</h3>
                     <p className="text-sm text-slate-600">How long after a question appears in a paper it may be used in another paper. For every teacher, every chapter, concept and sub-concept.</p>
                 </div>
                 <span className="ml-auto text-xs font-semibold text-slate-400">{saved}</span>
@@ -87,7 +87,7 @@ function EmailCard() {
     return (
         <section className="surface p-6">
             <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base font-bold text-[#0f1a33] flex items-center gap-2"><Mail size={17} className="text-[#2639b5]" /> Email for sign-up codes</h3>
+                <h3 className="text-base font-bold text-[#1c2421] flex items-center gap-2"><Mail size={17} className="text-[#1e5741]" /> Email for sign-up codes</h3>
                 <button type="button" onClick={check} aria-label="Check again" className="w-9 h-9 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"><RefreshCw size={16} /></button>
             </div>
             <p className={`mt-2 text-sm font-semibold ${!status ? 'text-slate-500' : status.ok ? 'text-emerald-700' : 'text-red-700'}`}>
@@ -98,7 +98,7 @@ function EmailCard() {
                     <span className="sr-only">Send a test email to</span>
                     <input type="email" required value={to} onChange={e => setTo(e.target.value)} className="w-full border border-slate-200 px-3.5 py-2.5 text-sm" />
                 </label>
-                <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2639b5] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+                <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1e5741] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
                     <Send size={15} /> {busy ? 'Sending…' : 'Send a test email'}
                 </button>
             </form>
@@ -159,7 +159,7 @@ export default function SystemSettings() {
                         <div className="flex items-center gap-3">
                             <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${on ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>{on ? <Wrench size={20} /> : <Power size={20} />}</span>
                             <div>
-                                <h3 className="text-lg font-bold text-[#0f1a33]">Maintenance mode</h3>
+                                <h3 className="text-lg font-bold text-[#1c2421]">Maintenance mode</h3>
                                 <p className="text-sm text-slate-600">Show an “updates going on” screen while you update the site.</p>
                             </div>
                         </div>
@@ -200,7 +200,7 @@ export default function SystemSettings() {
                     </div>
 
                     <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 space-y-1.5">
-                        <p className="font-bold text-[#0f1a33] flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-600" /> What people see</p>
+                        <p className="font-bold text-[#1c2421] flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-600" /> What people see</p>
                         <p>• <strong>You (admin)</strong> keep full access, so you can keep working and switch it off.</p>
                         <p>• <strong>Teachers and visitors</strong> see the “updates going on” screen. It checks by itself and reopens the site the moment you turn maintenance off.</p>
                         <p>• <strong>Teachers in the middle of a paper</strong> keep what they already saved; they can carry on once maintenance is off.</p>
@@ -209,7 +209,7 @@ export default function SystemSettings() {
 
                 <motion.aside initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING.soft, delay: 0.05 }} className="surface p-6">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-base font-bold text-[#0f1a33] flex items-center gap-2"><Activity size={17} className="text-amber-600" /> System health</h3>
+                        <h3 className="text-base font-bold text-[#1c2421] flex items-center gap-2"><Activity size={17} className="text-amber-600" /> System health</h3>
                         <button type="button" onClick={load} aria-label="Refresh" className="w-9 h-9 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"><RefreshCw size={16} /></button>
                     </div>
                     {!health ? <p className="text-sm text-slate-500">Checking…</p> : (

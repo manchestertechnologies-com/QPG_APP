@@ -25,9 +25,9 @@ export const LoadingProvider = ({ children }) => {
             {/* a light veil with the OMR bubbles while a request runs; it never blocks clicks */}
             {isLoading && (
                 <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-white/40 backdrop-blur-[2px] pointer-events-none">
-                    <div className="flex flex-col items-center gap-3 rounded-3xl border border-[#0f1a33]/10 bg-white px-9 py-6 shadow-[0_24px_48px_-24px_rgba(15,26,51,0.4)]">
+                    <div className="flex flex-col items-center gap-3 rounded-3xl border border-[#1c2421]/10 bg-white px-9 py-6 shadow-[0_24px_48px_-24px_rgba(28, 36, 33,0.4)]">
                         <OmrBubbles size={22} label="Working" />
-                        <span className="text-sm font-semibold text-[#0f1a33]">Working…</span>
+                        <span className="text-sm font-semibold text-[#1c2421]">Working…</span>
                     </div>
                 </div>
             )}

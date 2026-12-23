@@ -190,8 +190,8 @@ export function SettingsPanel({
                             className={`${btn} border border-dashed border-indigo-300 bg-indigo-50/60 text-indigo-700 hover:bg-indigo-50 ${sidebar ? 'col-span-2' : ''}`}><Dices size={16} /> Generate 4 sets (P, Q, R, S)</button>
                     )}
 
-                    {onOpenAnswerKey && <button type="button" onClick={onOpenAnswerKey} className={`${btn} bg-[#1e1b4b] text-white hover:bg-[#312e81]`}><KeyRound size={15} className="text-[#f5a524]" /> Answer key</button>}
-                    {onOpenSolutions && <button type="button" onClick={onOpenSolutions} className={`${btn} bg-[#1e1b4b] text-white hover:bg-[#312e81]`}><Lightbulb size={15} className="text-[#f5a524]" /> Solutions</button>}
+                    {onOpenAnswerKey && <button type="button" onClick={onOpenAnswerKey} className={`${btn} bg-[#1e1b4b] text-white hover:bg-[#312e81]`}><KeyRound size={15} className="text-[#b8913c]" /> Answer key</button>}
+                    {onOpenSolutions && <button type="button" onClick={onOpenSolutions} className={`${btn} bg-[#1e1b4b] text-white hover:bg-[#312e81]`}><Lightbulb size={15} className="text-[#b8913c]" /> Solutions</button>}
                     {onReshuffle && <button type="button" onClick={onReshuffle} className={`${btn} border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100`}><Shuffle size={15} /> Reshuffle</button>}
                     {onOpenMerge && <button type="button" onClick={onOpenMerge} className={`${btn} border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100`}><Link2 size={15} /> Merge exam</button>}
 

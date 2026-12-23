@@ -352,9 +352,9 @@ export default function SubjectEditor() {
                             {!metaLoading && visibleChapters.length === 0 && (chapterSearch
                                 ? <p className="p-2 text-sm text-slate-500">No chapter matches "{chapterSearch}".</p>
                                 : <div className="p-3 text-sm text-slate-600">
-                                    <p className="font-semibold text-[#0f1a33]">The {subjectName} chapters could not be loaded.</p>
+                                    <p className="font-semibold text-[#1c2421]">The {subjectName} chapters could not be loaded.</p>
                                     <p className="mt-1">The question bank did not answer. Try again; if it keeps happening, contact hello@manchestertechnologies.in.</p>
-                                    <button type="button" onClick={() => setMetaTry(n => n + 1)} className="mt-2 rounded-lg bg-[#2639b5] px-3 py-1.5 text-sm font-semibold text-white">Try again</button>
+                                    <button type="button" onClick={() => setMetaTry(n => n + 1)} className="mt-2 rounded-lg bg-[#1e5741] px-3 py-1.5 text-sm font-semibold text-white">Try again</button>
                                 </div>)}
                             {visibleChapters.map(c => (
                                 <label key={c} className={`flex cursor-pointer items-start gap-2 rounded-md px-2 py-1 text-sm ${chapters.includes(c) ? 'bg-indigo-50 text-indigo-800' : 'text-slate-700 hover:bg-slate-50'}`}>

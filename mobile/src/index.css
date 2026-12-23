@@ -3,44 +3,42 @@
 @import "./ui/theme.css";
 
 @theme {
-  /* COLOUR THEME: "exam hall" — royal ink on answer-sheet paper, marigold highlighter (see ui/theme.css) */
-  --color-primary: #0f1a33;         /* ink night */
-  --color-primary-hover: #070b17;
+  /* COLOUR THEME: "classic" (see ui/theme.css). White paper, library green for actions, brass used sparingly. */
+  --color-primary: #1c2421;         /* ink */
+  --color-primary-hover: #121a17;
 
-  --color-secondary: #2639b5;       /* royal ink */
-  --color-secondary-hover: #1f2f8f;
+  --color-secondary: #1e5741;       /* library green */
+  --color-secondary-hover: #174535;
 
-  --color-accent: #e6eaf8;
-  --color-background: #f6f8fd;      /* answer-sheet paper */
+  --color-accent: #eef3f0;
+  --color-background: #f7f7f5;
   --color-surface: #ffffff;
 
-  --color-navy: #0f1a33;
-  --color-gold: #ffc233;            /* marigold */
-  --color-slate: #0f172a;
+  --color-navy: #1e5741;
+  --color-gold: #c9a14a;            /* brass */
+  --color-slate: #1c2421;
 
-  /* The indigo, violet and blue shades used across the screens are the royal-ink scale, so every button, highlight and
-     badge follows the theme without editing each screen. */
-  --color-indigo-50: #eef1fd;  --color-indigo-100: #dce2fb; --color-indigo-200: #b9c4f6; --color-indigo-300: #8c9eef;
-  --color-indigo-400: #6680f0; --color-indigo-500: #3f5ee8; --color-indigo-600: #2f4bd6; --color-indigo-700: #2639b5;
-  --color-indigo-800: #1f2f8f; --color-indigo-900: #1a2870; --color-indigo-950: #0f1a33;
-  --color-violet-50: #eef1fd;  --color-violet-100: #dce2fb; --color-violet-200: #b9c4f6; --color-violet-300: #8c9eef;
-  --color-violet-400: #6680f0; --color-violet-500: #3f5ee8; --color-violet-600: #2f4bd6; --color-violet-700: #2639b5;
-  --color-violet-800: #1f2f8f; --color-violet-900: #1a2870; --color-violet-950: #0f1a33;
-  --color-blue-50: #eef1fd;    --color-blue-100: #dce2fb;   --color-blue-200: #b9c4f6;   --color-blue-300: #8c9eef;
-  --color-blue-400: #6680f0;   --color-blue-500: #3f5ee8;   --color-blue-600: #2f4bd6;   --color-blue-700: #2639b5;
-  --color-blue-800: #1f2f8f;   --color-blue-900: #1a2870;   --color-blue-950: #0f1a33;
+  /* indigo, violet and blue in the screens all become library green, so every button and highlight follows the theme */
+  --color-indigo-50: #eef5f1;  --color-indigo-100: #d9ebe1; --color-indigo-200: #b5d6c4; --color-indigo-300: #87baa0;
+  --color-indigo-400: #559a7b; --color-indigo-500: #2b7358; --color-indigo-600: #1e5741; --color-indigo-700: #174535;
+  --color-indigo-800: #133a2c; --color-indigo-900: #102f25; --color-indigo-950: #0b1f18;
+  --color-violet-50: #eef5f1;  --color-violet-100: #d9ebe1; --color-violet-200: #b5d6c4; --color-violet-300: #87baa0;
+  --color-violet-400: #559a7b; --color-violet-500: #2b7358; --color-violet-600: #1e5741; --color-violet-700: #174535;
+  --color-violet-800: #133a2c; --color-violet-900: #102f25; --color-violet-950: #0b1f18;
+  --color-blue-50: #eef5f1;    --color-blue-100: #d9ebe1;   --color-blue-200: #b5d6c4;   --color-blue-300: #87baa0;
+  --color-blue-400: #559a7b;   --color-blue-500: #2b7358;   --color-blue-600: #1e5741;   --color-blue-700: #174535;
+  --color-blue-800: #133a2c;   --color-blue-900: #102f25;   --color-blue-950: #0b1f18;
 
-  /* TYPOGRAPHY: Figtree for the interface, Bricolage Grotesque for headings (ui/theme.css). Question papers keep
-     Times New Roman (.a4-print-document). */
-  --font-sans: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  /* TYPOGRAPHY: Source Sans 3 for the interface, Source Serif 4 for headings. Question papers keep Times New Roman. */
+  --font-sans: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
 }
 
 
 body {
   font-family: var(--font-sans);
   background-color: var(--color-background);
-  color: #1b2440;
+  color: #1c2421;
   margin: 0;
   padding: 0;
 }

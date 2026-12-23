@@ -1,63 +1,58 @@
 /*
- * App-wide look: "exam hall" — royal ink on answer-sheet paper, marigold highlighter, examiner red used sparingly.
- * Applies to everything EXCEPT the question paper (.a4-print-document and its engine wrapper keep their own styling)
- * and printing (see the @media print block).
+ * App-wide look: "classic". White paper, library green for actions, brass used sparingly, a serif for headings.
+ * Flat colours, real borders, small corners; no glows or gradients. Motion only where it answers an action.
+ * Applies to everything EXCEPT the question paper (.a4-print-document and its engine wrapper) and printing.
  *
- *   ink night   #0f1a33   sidebar, headings
- *   royal ink   #2639b5   primary actions (lighter #3f5ee8 for hover and focus)
- *   paper       #f6f8fd   page canvas
- *   marigold    #ffc233   highlight on dark ink
- *   examiner red #d7263d  errors and the answer sheet's margin line only
+ *   ink      #1c2421   headings, dark text
+ *   green    #1e5741   primary actions (#2b7358 focus)
+ *   brass    #c9a14a   small highlights on green
+ *   paper    #f7f7f5   page canvas
  */
 
 :root {
-  --ink: #0f1a33;
-  --ink-2: #2639b5;
-  --ink-3: #3f5ee8;
-  --marigold: #ffc233;
-  --red-pen: #d7263d;
-  --canvas: #f6f8fd;
-  --rule: rgba(38, 57, 181, 0.07);
-  --hairline: rgba(15, 26, 51, 0.1);
-  --graphite: #4a5470;
-  --shadow-1: 0 1px 2px rgba(15, 26, 51, 0.06), 0 1px 1px rgba(15, 26, 51, 0.03);
-  --shadow-2: 0 6px 16px -8px rgba(15, 26, 51, 0.18), 0 2px 4px rgba(15, 26, 51, 0.04);
-  --shadow-3: 0 24px 48px -24px rgba(15, 26, 51, 0.38), 0 8px 16px -8px rgba(15, 26, 51, 0.12);
-  --display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  --ink: #1c2421;
+  --ink-2: #1e5741;
+  --ink-3: #2b7358;
+  --marigold: #c9a14a;
+  --red-pen: #b42318;
+  --canvas: #f7f7f5;
+  --hairline: #e2e5e1;
+  --graphite: #56605b;
+  --shadow-1: 0 1px 2px rgba(28, 36, 33, 0.06);
+  --shadow-2: 0 2px 6px rgba(28, 36, 33, 0.08);
+  --shadow-3: 0 12px 32px -12px rgba(28, 36, 33, 0.25);
+  --display: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
   --paper-serif: "Times New Roman", Times, serif;
 }
 
-/* The canvas: answer-sheet paper with a whisper of ruled lines, fixed so it does not scroll */
 body {
-  background-color: var(--canvas);
-  background-image: repeating-linear-gradient(180deg, transparent 0 31px, var(--rule) 31px 32px);
-  background-attachment: fixed;
+  background: var(--canvas);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "ss01", "cv11";
+  font-size: 15.5px;
 }
 
 /* headings use the display face; the paper keeps its own */
-h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.02em; font-optical-sizing: auto; }
-.font-display { font-family: var(--display); letter-spacing: -0.025em; font-weight: 700; }
+h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.005em; font-weight: 600; font-optical-sizing: auto; }
+.font-display { font-family: var(--display); letter-spacing: -0.005em; font-weight: 600; }
 .a4-print-document, .a4-engine-wrapper { font-family: var(--paper-serif); }
 .a4-print-document h1, .a4-print-document h2, .a4-print-document h3, .a4-print-document h4,
 .a4-engine-wrapper h1, .a4-engine-wrapper h2, .a4-engine-wrapper h3, .a4-engine-wrapper h4 { font-family: inherit; letter-spacing: inherit; }
 
-::selection { background: rgba(255, 194, 51, 0.55); color: var(--ink); }
+::selection { background: #d9ebe1; color: var(--ink); }
 
 /* one keyboard focus ring everywhere */
 :where(button, a, input, select, textarea, [role="button"], summary):focus-visible {
   outline: 2px solid var(--ink-3);
   outline-offset: 2px;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 /* quieter scrollbars */
 * { scrollbar-width: thin; scrollbar-color: rgba(74, 84, 112, 0.4) transparent; }
 *::-webkit-scrollbar { width: 9px; height: 9px; }
 *::-webkit-scrollbar-thumb { background: rgba(74, 84, 112, 0.35); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
-*::-webkit-scrollbar-thumb:hover { background: rgba(38, 57, 181, 0.55); background-clip: content-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(30, 87, 65, 0.55); background-clip: content-box; border: 2px solid transparent; }
 
 /* cards: hairline and a light shadow (the paper is excluded) */
 :where(main, .app-surface) :where(.rounded-2xl, .rounded-3xl):where(.bg-white):not(.a4-print-document *) {
@@ -67,7 +62,7 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.02em; font-opti
 
 /* buttons answer the press */
 button:not(:disabled), [role="button"] { transition: transform 0.12s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
-button:not(:disabled):active { transform: scale(0.97); }
+
 
 /* inputs */
 :where(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], select, textarea):not(.a4-print-document *) {
@@ -75,13 +70,13 @@ button:not(:disabled):active { transform: scale(0.97); }
 }
 :where(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], select, textarea):focus {
   border-color: var(--ink-3);
-  box-shadow: 0 0 0 4px rgba(63, 94, 232, 0.16);
+  box-shadow: 0 0 0 3px rgba(43, 115, 88, 0.15);
 }
 
 /* reusable pieces */
-.glass { background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: var(--shadow-2); }
-.glass-dark { background: rgba(15, 26, 51, 0.82); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); border: 1px solid rgba(255, 255, 255, 0.08); }
-.surface { background: #fff; border: 1px solid var(--hairline); border-radius: 20px; box-shadow: var(--shadow-1); }
+.glass { background: #fff; border: 1px solid var(--hairline); box-shadow: var(--shadow-1); }
+.glass-dark { background: rgba(28, 36, 33, 0.82); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); border: 1px solid rgba(255, 255, 255, 0.08); }
+.surface { background: #fff; border: 1px solid var(--hairline); border-radius: 8px; box-shadow: var(--shadow-1); }
 /* small context line above a title: sentence case, not shouted */
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
 .text-white .eyebrow, .eyebrow-dark { color: var(--marigold); }
@@ -95,48 +90,25 @@ button:not(:disabled):active { transform: scale(0.97); }
   .route-progress { display: none !important; }
 }
 
-/* ───────────── The OMR loader: A B C D bubbles filled in with ink, one after another ───────────── */
-.omr { display: inline-flex; align-items: center; gap: var(--omr-gap, 10px); color: var(--omr-line, var(--ink)); }
-.omr-b {
-  --s: var(--omr-size, 26px);
-  position: relative; width: var(--s); height: var(--s); border-radius: 999px;
-  border: 1.75px solid currentColor; display: grid; place-items: center;
-  font: 600 calc(var(--s) * 0.42) / 1 "Figtree Variable", system-ui, sans-serif; color: inherit; opacity: 0.9;
-}
-.omr-b::after {
-  content: ""; position: absolute; inset: 2px; border-radius: 999px;
-  background: radial-gradient(circle at 35% 30%, var(--omr-fill-hi, #4f6cf0), var(--omr-fill, #1f2f8f) 70%);
-  transform: scale(0); opacity: 0;
-  animation: omr-fill 2.6s cubic-bezier(.3, .7, .2, 1) infinite;
-  animation-delay: calc(var(--i, 0) * 0.32s);
-}
-@keyframes omr-fill {
-  0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
-  10%  { transform: scale(1.12) rotate(0deg); opacity: 1; }
-  16%  { transform: scale(1); opacity: 1; }
-  62%  { transform: scale(1); opacity: 1; }
-  74%  { transform: scale(0.6); opacity: 0; }
-  100% { transform: scale(0.6); opacity: 0; }
-}
-.omr-dark { --omr-line: rgba(255, 255, 255, 0.75); --omr-fill: #ffb300; --omr-fill-hi: #ffd56b; }
-@media (prefers-reduced-motion: reduce) {
-  .omr-b::after { animation: none; transform: scale(1); opacity: 0; }
-  .omr-b:nth-child(2)::after { opacity: 1; }
-}
+/* ───────────── The loader: a plain ring that turns ───────────── */
+.omr { display: inline-block; width: var(--omr-size, 26px); height: var(--omr-size, 26px); border-radius: 999px;
+  border: 2.5px solid #d9ebe1; border-top-color: var(--ink-2); animation: ring-turn 0.8s linear infinite; }
+.omr-dark { border-color: rgba(255, 255, 255, 0.2); border-top-color: #fff; }
+@keyframes ring-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .omr { animation-duration: 2.4s; } }
 
 /* ───────────── Route progress: a thin ink stroke under the top bar while a page changes ───────────── */
-.route-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 90; pointer-events: none; }
+.route-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 90; pointer-events: none; }
 .route-progress > span {
   display: block; height: 100%; width: 100%; transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--ink-2), var(--ink-3) 60%, var(--marigold));
+  background: var(--ink-2);
   animation: route-stroke 0.7s cubic-bezier(.2, .8, .2, 1) forwards;
-  box-shadow: 0 0 10px rgba(63, 94, 232, 0.6);
 }
 @keyframes route-stroke { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .route-progress { display: none; } }
 
 /* ───────────── Skeleton shimmer for content that is on its way ───────────── */
-.skeleton { position: relative; overflow: hidden; background: #e9edf8; border-radius: 10px; }
+.skeleton { position: relative; overflow: hidden; background: #eceeea; border-radius: 10px; }
 .skeleton::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
@@ -163,28 +135,19 @@ button:not(:disabled):active { transform: scale(0.97); }
 .app-surface :is(.rounded-2xl, .rounded-3xl).bg-white.shadow-md:not(.a4-print-document *),
 .app-surface :is(.rounded-2xl, .rounded-3xl).bg-white.shadow-xl:not(.a4-print-document *) { box-shadow: var(--shadow-3); }
 
-/* primary buttons: royal ink with a soft inner highlight, like a pressed key */
-.app-surface button.bg-navy.text-gold:not(.a4-print-document *, :disabled),
-.app-surface a.bg-navy.text-gold:not(.a4-print-document *) {
-  background-image: linear-gradient(180deg, #2f48d6, #2639b5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -12px rgba(38, 57, 181, 0.7);
-}
-.app-surface button.bg-navy.text-gold:not(.a4-print-document *, :disabled):hover { transform: translateY(-1px); }
-button[class*="bg-[#0f1a33]"]:not(:disabled), a[class*="bg-[#0f1a33]"], button[class*="bg-[#2639b5]"]:not(:disabled), a[class*="bg-[#2639b5]"], button.bg-indigo-600:not(:disabled), a.bg-indigo-600 {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 50%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.16), 0 12px 22px -14px rgba(38, 57, 181, 0.75);
-}
-button.bg-indigo-600:not(:disabled):hover, button[class*="bg-[#2639b5]"]:not(:disabled):hover, button[class*="bg-[#0f1a33]"]:not(:disabled):hover { transform: translateY(-1px); }
+/* primary buttons: flat green, no gradient or glow */
+.app-surface button.bg-navy.text-gold:not(.a4-print-document *, :disabled), .app-surface a.bg-navy.text-gold:not(.a4-print-document *) { color: #fff; }
+button[class*="bg-["], a[class*="bg-["], button.bg-indigo-600, a.bg-indigo-600 { background-image: none !important; }
 
 /* tables: calm header, row hover */
 .app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) { border-collapse: separate; border-spacing: 0; }
 .app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) thead th {
-  background: #f1f4fb; color: var(--graphite); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none;
-  border-bottom: 1px solid #e3e8f4;
+  background: #f3f5f2; color: var(--graphite); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  border-bottom: 1px solid #e2e5e1;
 }
 .app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) tbody tr { transition: background-color 0.15s ease; }
-.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) tbody tr:hover { background: #f8f9fe; }
-.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) td { border-bottom: 1px solid #eef1f8; }
+.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) tbody tr:hover { background: #f7f8f6; }
+.app-surface table:not(.a4-print-document *, .a4-engine-wrapper *) td { border-bottom: 1px solid #eef0ed; }
 
 /* form controls */
 .app-surface :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea):not(.a4-print-document *, .a4-engine-wrapper *) { border-radius: 12px; }
@@ -197,7 +160,7 @@ button.bg-indigo-600:not(:disabled):hover, button[class*="bg-[#2639b5]"]:not(:di
 .app-surface .fixed.inset-0:is(.bg-black\/50, .bg-black\/60, .bg-slate-900\/60, .bg-slate-950\/60, .bg-black\/70):not(.a4-print-document *) { backdrop-filter: blur(4px); }
 .app-surface .fixed.inset-0 > :is(.rounded-2xl, .rounded-3xl).bg-white { box-shadow: var(--shadow-3); border: 1px solid rgba(255, 255, 255, 0.6); }
 .app-surface .fixed.inset-0 > div[class*="rounded-[2.5rem]"], .app-surface .fixed.inset-0 > div[class*="rounded-3xl"][class*="bg-white"] {
-  border-radius: 24px; border-bottom-width: 0 !important; box-shadow: var(--shadow-3); outline: 1px solid rgba(15, 26, 51, 0.06);
+  border-radius: 24px; border-bottom-width: 0 !important; box-shadow: var(--shadow-3); outline: 1px solid rgba(28, 36, 33, 0.06);
 }
 .app-surface .fixed.inset-0 h2.uppercase, .app-surface .fixed.inset-0 h3.uppercase { text-transform: none; letter-spacing: -0.01em; }
 
@@ -209,15 +172,15 @@ button.bg-indigo-600:not(:disabled):hover, button[class*="bg-[#2639b5]"]:not(:di
 
 /* page header actions (PageShell): existing buttons in one compact style */
 .page-hero-actions button {
-  background: #fff !important; color: var(--ink) !important; border: 1px solid #dfe4f1 !important; border-radius: 12px !important;
+  background: #fff !important; color: var(--ink) !important; border: 1px solid #d9ddd8 !important; border-radius: 12px !important;
   padding: 0 16px !important; height: 40px; font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important;
   text-transform: none !important; box-shadow: var(--shadow-1) !important; background-image: none !important; transform: none;
 }
-.page-hero-actions button:hover:not(:disabled) { border-color: #c3cbe6 !important; box-shadow: var(--shadow-2) !important; }
+.page-hero-actions button:hover:not(:disabled) { border-color: #bfc6c0 !important; box-shadow: var(--shadow-2) !important; }
 .page-hero-actions button:first-child, .page-hero-actions > div > button:first-child {
   background: var(--ink-2) !important; color: #fff !important; border-color: var(--ink-2) !important;
 }
-.page-hero-actions button:first-child:hover:not(:disabled) { background: #1f2f8f !important; }
+.page-hero-actions button:first-child:hover:not(:disabled) { background: #174535 !important; }
 
 /* ───────────── Contrast pass (WCAG AA) ───────────── */
 .app-surface .text-slate-400:not(.a4-print-document *, .a4-engine-wrapper *),
@@ -255,6 +218,14 @@ button.bg-indigo-600:not(:disabled):hover, button[class*="bg-[#2639b5]"]:not(:di
 .app-surface .bg-white .text-gold:not(.bg-navy, [class*="bg-[#"], button), .app-surface .bg-gray-50 .text-gold:not(.bg-navy, button), .app-surface .bg-slate-50 .text-gold:not(.bg-navy, button), .app-surface .surface .text-gold:not(.bg-navy, button), .app-surface .bg-surface .text-gold:not(.bg-navy, button) { color: var(--ink-2); }
 
 /* sticky top bars: solid, so the page never shows through while scrolling */
-header.glass { background: rgba(255, 255, 255, 0.96) !important; backdrop-filter: blur(10px) !important; -webkit-backdrop-filter: blur(10px) !important; border-bottom: 1px solid var(--hairline) !important; box-shadow: 0 1px 0 rgba(15, 26, 51, 0.03), 0 10px 24px -18px rgba(15, 26, 51, 0.35) !important; }
+header.glass { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-bottom: 1px solid var(--hairline) !important; box-shadow: none !important; }
 html { scroll-padding-top: 5.5rem; }
 [id$="-section"], section[id] { scroll-margin-top: 5.5rem; }
+
+/* ───────────── Classic shapes: small corners and no decorative shadows on the older screens ───────────── */
+.app-surface .rounded-2xl:not(.a4-print-document *, .a4-engine-wrapper *) { border-radius: 10px; }
+.app-surface .rounded-3xl:not(.a4-print-document *, .a4-engine-wrapper *),
+.app-surface [class*="rounded-[2"]:not(.a4-print-document *, .a4-engine-wrapper *) { border-radius: 12px; }
+.app-surface .rounded-xl:not(.a4-print-document *, .a4-engine-wrapper *) { border-radius: 8px; }
+.app-surface :is(.shadow-lg, .shadow-xl, .shadow-2xl, [class*="shadow-["]):not(.a4-print-document *, .a4-engine-wrapper *, .fixed *) { box-shadow: var(--shadow-2); }
+.app-surface :is(.blur-3xl, .blur-2xl, [class*="blur-["]):not(.a4-print-document *) { display: none; }
